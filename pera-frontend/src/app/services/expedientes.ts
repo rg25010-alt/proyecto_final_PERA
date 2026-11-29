@@ -61,6 +61,15 @@ interface DatosRegistro {
   };
 }
 
+interface DatosReglasUv {
+  reglasUv: {
+    cumMin: number;
+    cumMax: number;
+    uvMax: number;
+    vigente: boolean;
+  }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ServicioExpedientes {
 
@@ -76,6 +85,29 @@ export class ServicioExpedientes {
     }))));
 
   }
+
+  private consultarTopeUv(cum: number): Observable<number | null> {
+  return this.graph.post<DatosReglasUv>(`
+    query {
+      reglasUv {
+        cumMin
+        cumMax
+        uvMax
+        vigente
+      }
+    }
+  `).pipe(
+    map(datos => {
+      const regla = datos.reglasUv.find(r =>
+        r.vigente &&
+        cum >= r.cumMin &&
+        cum <= r.cumMax
+      );
+
+      return regla?.uvMax ?? null;
+    })
+  );
+}
 
   buscar(carnet: string) {
 
@@ -136,20 +168,24 @@ export class ServicioExpedientes {
         cumActual: datos.cum,
       },
 
-    }).pipe(map(respuesta => {
+    }).pipe(
+  switchMap(respuesta => {
 
-      const estudiante = respuesta.registrarEstudiante;
+    const estudiante = respuesta.registrarEstudiante;
 
-      return {
+    return this.consultarTopeUv(estudiante.cumActual).pipe(
+      map(topeUv => ({
         carnet: estudiante.carnet,
         nombre: estudiante.nombres + ' ' + estudiante.apellidos,
         carreraId: estudiante.idCarrera,
         cum: estudiante.cumActual,
-        estadoPera: '',
-        topeUv: null,
-      } satisfies Expediente;
+        estadoPera: 'Sin asignación',
+        topeUv,
+      } satisfies Expediente))
+    );
 
-    }));
+  })
+);
 
   }
 

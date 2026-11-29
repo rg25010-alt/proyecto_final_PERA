@@ -142,7 +142,7 @@ export class ServicioTutorias {
         carnet: carnet.trim().toUpperCase(),
         periodoAcademico: periodoAcademico.trim(),
         tutores: [{
-          idDocente: String(tutorId),
+          idDocente: Number(tutorId),
           areaRefuerzo: areaRefuerzo.trim()
         }],
       },

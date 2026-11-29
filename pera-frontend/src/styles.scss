@@ -1,14 +1,8 @@
 /* ============================================================================
-   PERA · Sistema de Gestión de Tutorías y Refuerzo Académico
-
-   REGLAS DEL EQUIPO:
-   1. Usar las clases pera-* en todas las pantallas.
-   2. Reservar styles.scss para estilos comunes; una persona lo mantiene.
-   3. Poner ajustes exclusivos en el .scss del componente correspondiente.
-   4. No escribir contraseñas ni lógica de negocio dentro de estilos.
+  Diseño base para sistema PERA
    ============================================================================ */
 
-/* Variables de diseño -------------------------------------------------- */
+/* Variables de diseño */
 :root {
   color-scheme: light;
   --pera-primary: #0f4c81;
@@ -66,7 +60,7 @@
   --pera-space-10: 40px;
 }
 
-/* Base global --------------------------------------------------------- */
+/* Base global */
 *, *::before, *::after { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; scroll-behavior: smooth; }
 body {
@@ -88,7 +82,7 @@ img { height: auto; }
 :focus-visible { outline: 3px solid #73b7ed; outline-offset: 2px; }
 ::selection { color: var(--pera-primary-dark); background: #cde8fc; }
 
-/* Utilidades comunes ------------------------------------------------- */
+/* Utilidades comunes */
 .pera-container { width: min(100% - 40px, var(--pera-content-width)); margin-inline: auto; }
 .pera-page { padding: 28px 0 48px; }
 .pera-section { margin-bottom: 28px; }
@@ -114,7 +108,7 @@ img { height: auto; }
 .pera-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pera-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-/* tipografía / encabezados ------------------------------------------- */
+/* tipografía y encabezados */
 .pera-page-header {
   display: flex; justify-content: space-between; align-items: flex-start;
   gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
@@ -125,7 +119,7 @@ img { height: auto; }
 .pera-eyebrow { margin: 0 0 6px; color: var(--pera-secondary); font-size: var(--pera-text-xs); font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .pera-divider { border: 0; border-top: 1px solid var(--pera-border); margin: 20px 0; }
 
-/* Barra superior inspirada en Campus Virtual ------------------------- */
+/* Barra superior inspirada en el moodle de la U   */
 .pera-topbar {
   position: sticky; top: 0; z-index: 100;
   min-height: var(--pera-topbar-height);
@@ -156,7 +150,7 @@ img { height: auto; }
 .pera-topbar__link:hover, .pera-topbar__link--active, .pera-topbar__link[aria-current='page'] {
   color: var(--pera-white); background: rgb(255 255 255 / 17%);
 }
-/* Menú alternativo en móvil */
+/* menu de móvil */
 .pera-mobile-toggle { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; color: white; background: rgb(255 255 255 / 10%); border: 1px solid rgb(255 255 255 / 22%); border-radius: 10px; }
 .pera-mobile-nav { display: none; padding: 8px 14px 14px; border-top: 1px solid rgb(255 255 255 / 12%); }
 .pera-mobile-nav--open { display: none; }
@@ -200,7 +194,7 @@ img { height: auto; }
 .pera-dropdown__item:hover { background: var(--pera-primary-soft); color: var(--pera-primary-dark); }
 .pera-dropdown__divider { height: 1px; background: var(--pera-border); margin: 6px 0; }
 
-/*  Layout opcional con barra lateral ---------------------------------- */
+/*  layout opcional con barra lateral*/
 .pera-app-layout { display: grid; grid-template-columns: var(--pera-sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--pera-topbar-height)); }
 .pera-sidebar { background: white; border-right: 1px solid var(--pera-border); padding: 24px 14px; }
 .pera-sidebar__label { padding: 3px 12px 9px; color: var(--pera-text-muted); font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
@@ -217,7 +211,7 @@ img { height: auto; }
 .pera-main { min-width: 0; }
 .pera-footer { padding: 20px; text-align: center; font-size: var(--pera-text-xs); color: var(--pera-text-muted); }
 
-/* Tarjetas ----------------------------------------------------------- */
+/* Tarjetas */
 .pera-card {
   min-width: 0; padding: 24px; border: 1px solid var(--pera-border);
   border-radius: var(--pera-radius-lg); background: var(--pera-surface); box-shadow: var(--pera-shadow-sm);
@@ -237,7 +231,7 @@ img { height: auto; }
 .pera-hero h1, .pera-hero h2, .pera-hero p { margin-top: 0; }
 .pera-hero p { color: rgb(255 255 255 / 87%); }
 
-/* Botones ------------------------------------------------------------ */
+/* Botones */
 .pera-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 42px; padding: 10px 18px; border-radius: var(--pera-radius);
@@ -265,7 +259,7 @@ img { height: auto; }
 .pera-btn--block { width: 100%; }
 .pera-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 
-/*  Formularios -------------------------------------------------------- */
+/*  Formularios*/
 .pera-form { display: grid; gap: 18px; }
 .pera-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .pera-field { display: flex; flex-direction: column; min-width: 0; gap: 7px; }
@@ -298,7 +292,7 @@ img { height: auto; }
 .pera-filter-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .pera-filter-bar > .pera-field { min-width: 180px; flex: 1 1 180px; }
 
-/* Tablas y listas ---------------------------------------------------- */
+/* Tablas y listas  */
 .pera-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--pera-border); border-radius: var(--pera-radius); background: white; }
 .pera-table { width: 100%; border-collapse: collapse; font-size: var(--pera-text-sm); text-align: left; }
 .pera-table th, .pera-table td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid #e9eef4; }
@@ -313,7 +307,7 @@ img { height: auto; }
 .pera-pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .pera-pagination__info { margin-right: auto; color: var(--pera-text-muted); font-size: var(--pera-text-sm); }
 
-/* Insignias, estados y avisos ---------------------------------------- */
+/* insignias estados y avisos  */
 .pera-badge {
   display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
   border-radius: 999px; background: #e9eef5; color: #40566b;
@@ -334,7 +328,7 @@ img { height: auto; }
 .pera-status-dot--warning { background: #e49b28; }
 .pera-status-dot--danger { background: #d6453a; }
 
-/*  Resúmenes, dashboard y progreso ----------------------------------- */
+/*  Resumenes, dashboard y progreso  */
 .pera-stat { display: flex; flex-direction: column; gap: 8px; min-height: 132px; padding: 22px; border: 1px solid var(--pera-border); border-radius: var(--pera-radius-lg); background: white; box-shadow: var(--pera-shadow-sm); }
 .pera-stat__label { color: var(--pera-text-muted); font-size: var(--pera-text-sm); font-weight: 650; }
 .pera-stat__value { font-size: clamp(1.7rem, 3vw, 2.15rem); font-weight: 800; line-height: 1.1; color: var(--pera-primary-dark); letter-spacing: -.035em; }
@@ -348,7 +342,7 @@ img { height: auto; }
 .pera-empty__title { margin: 0; color: var(--pera-text); font-weight: 750; }
 .pera-empty__text { margin: 0; max-width: 460px; font-size: var(--pera-text-sm); }
 
-/*Pestañas y calendario ---------------------------------------------- */
+/*Pestañas y calendario */
 .pera-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 1px; border-bottom: 1px solid var(--pera-border); }
 .pera-tab { padding: 12px 14px; border: 0; border-bottom: 3px solid transparent; color: var(--pera-text-muted); background: transparent; font-weight: 700; font-size: var(--pera-text-sm); white-space: nowrap; }
 .pera-tab:hover { color: var(--pera-primary); }
@@ -359,7 +353,7 @@ img { height: auto; }
 .pera-calendar__day--today { background: var(--pera-primary-soft); }
 .pera-calendar__event { display: block; padding: 5px 7px; margin-top: 6px; border-left: 3px solid var(--pera-secondary); background: #eaf3fb; border-radius: 5px; color: var(--pera-primary-dark); font-size: .74rem; overflow-wrap: anywhere; }
 
-/*  Diálogos, menús y notificaciones visuales -------------------------- */
+/* menu y notificaciones visuales*/
 .pera-modal-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgb(15 31 49 / 55%); }
 .pera-modal { width: min(100%, 560px); max-height: min(90vh, 850px); overflow: auto; background: white; border-radius: var(--pera-radius-lg); padding: 26px; box-shadow: var(--pera-shadow-lg); }
 .pera-modal__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -370,14 +364,14 @@ img { height: auto; }
 .pera-skeleton { border-radius: 7px; background: linear-gradient(90deg, #edf2f7 20%, #f7f9fc 50%, #edf2f7 80%); background-size: 220% 100%; animation: pera-shimmer 1.4s ease-in-out infinite; }
 @keyframes pera-shimmer { to { background-position-x: -220%; } }
 
-/* Inicio de sesión (solo la estructura, no lógica) -------------------- */
+/* Inicio sesion*/
 .pera-auth-page { display: grid; place-items: center; min-height: 100vh; padding: 28px 16px; background: radial-gradient(circle at 85% 10%, #e5f2fc 0, transparent 35%), var(--pera-bg); }
 .pera-auth-card { width: min(100%, 440px); padding: clamp(26px, 4vw, 40px); background: white; border: 1px solid var(--pera-border); border-radius: var(--pera-radius-xl); box-shadow: var(--pera-shadow-lg); }
 .pera-auth-logo { display: flex; justify-content: center; margin-bottom: 18px; }
 .pera-auth-title { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; text-align: center; font-weight: 800; }
 .pera-auth-description { margin: 0 0 24px; text-align: center; color: var(--pera-text-muted); font-size: var(--pera-text-sm); }
 
-/* Adaptación a tablet y celular -------------------------------------- */
+/* Adaptacion a tablet y celular */
 @media (max-width: 1100px) {
   .pera-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pera-topbar__inner { gap: 16px; }

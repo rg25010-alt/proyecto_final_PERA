@@ -48,9 +48,8 @@ ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
 
--- ==========================================
--- DEPARTAMENTOS ACADÉMICOS DE LA FMO
--- ==========================================
+
+-- departamentos de la fmo
 
 INSERT INTO departamentos (nombre)
 VALUES
@@ -64,9 +63,9 @@ VALUES
 ON CONFLICT (nombre) DO NOTHING;
 
 
--- ==========================================
--- CARRERAS DE INGENIERÍA Y ARQUITECTURA
--- ==========================================
+
+-- carreras ing y arquitectura
+
 
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT d.id_departamento, c.nombre_carrera
@@ -82,10 +81,7 @@ CROSS JOIN (
 WHERE d.nombre = 'Departamento de Ingeniería y Arquitectura'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
-
--- ==========================================
--- CARRERAS DE CIENCIAS ECONÓMICAS
--- ==========================================
+-- carreras de ciencias economicas
 
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT d.id_departamento, c.nombre_carrera
@@ -102,9 +98,9 @@ WHERE d.nombre = 'Departamento de Ciencias Económicas'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
--- ==========================================
--- CARRERAS DEL DEPARTAMENTO DE MEDICINA
--- ==========================================
+
+-- carreras de medicina
+
 
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT d.id_departamento, c.nombre_carrera
@@ -120,10 +116,6 @@ WHERE d.nombre = 'Departamento de Medicina'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
--- ==========================================
--- JURISPRUDENCIA Y CIENCIAS SOCIALES
--- ==========================================
-
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT
     id_departamento,
@@ -132,11 +124,6 @@ FROM departamentos
 WHERE nombre = 'Departamento de Jurisprudencia y Ciencias Sociales'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
-
--- ==========================================
--- DEPARTAMENTO DE CIENCIAS AGRONÓMICAS
--- ==========================================
-
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT
     id_departamento,
@@ -144,11 +131,6 @@ SELECT
 FROM departamentos
 WHERE nombre = 'Departamento de Ciencias Agronómicas'
 ON CONFLICT (nombre_carrera) DO NOTHING;
-
-
--- ==========================================
--- CIENCIAS NATURALES Y MATEMÁTICA
--- ==========================================
 
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT d.id_departamento, c.nombre_carrera
@@ -168,10 +150,6 @@ WHERE d.nombre = 'Departamento de Ciencias Naturales y Matemática'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
--- ==========================================
--- DEPARTAMENTO DE QUÍMICA Y FARMACIA
--- ==========================================
-
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT
     id_departamento,
@@ -181,9 +159,6 @@ WHERE nombre = 'Departamento de Química y Farmacia'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
--- ==========================================
--- DEPARTAMENTO DE CIENCIAS Y HUMANIDADES
--- ==========================================
 
 INSERT INTO carreras (id_departamento, nombre_carrera)
 SELECT d.id_departamento, c.nombre_carrera
@@ -202,12 +177,8 @@ WHERE d.nombre = 'Departamento de Ciencias y Humanidades'
 ON CONFLICT (nombre_carrera) DO NOTHING;
 
 
--- ==========================================
--- USUARIOS DE PRUEBA DEL SISTEMA PERA
--- FASE 1 - PUNTO 1
--- Solo para ambiente de desarrollo
--- CONTRASEÑA DE PRUEBA: PERA-Demo-2026!SoloPruebas
--- ==========================================
+-- contra de prueba: PERA-Demo-2026!SoloPruebas
+
 
 INSERT INTO usuarios (
     id_rol,
@@ -279,10 +250,7 @@ JOIN roles r
 LEFT JOIN departamentos d
     ON d.nombre = v.nombre_departamento
 ON CONFLICT DO NOTHING;
-
--- ==========================================
--- FASE 4 - DATOS BASE PARA VALIDACION DE UV
--- ==========================================
+    
 
 INSERT INTO reglas_uv (cum_min, cum_max, uv_max, vigente)
 VALUES

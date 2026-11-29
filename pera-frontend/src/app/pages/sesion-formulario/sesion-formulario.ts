@@ -142,7 +142,7 @@ export class SesionFormulario implements OnInit {
 
   }
 
-  // Obtener la fecha en formato año-mes-día
+  // Obtener la fecha
 
   private fechaLocal(fecha: Date): string {
 
@@ -271,7 +271,7 @@ export class SesionFormulario implements OnInit {
 
     try {
 
-      const sesion = await firstValueFrom(
+      await firstValueFrom(
 
         this.servicio.programarSesion({
 
@@ -305,23 +305,7 @@ export class SesionFormulario implements OnInit {
       this.materias = [];
       this.editando.set(null);
 
-      try {
-
-        await firstValueFrom(
-          this.servicio.publicarSesion(
-            Number(sesion.idSesion)
-          )
-        );
-
-        this.aviso.set('Sesión programada correctamente.');
-
-      } catch {
-
-        this.error.set(
-          'La sesión fue registrada como borrador, pero no pudo publicarse.'
-        );
-
-      }
+      this.aviso.set('Sesión programada correctamente.');
 
       await this.cargarSesiones();
 

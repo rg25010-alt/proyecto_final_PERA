@@ -482,12 +482,21 @@ public async Task<List<InscripcionResumen>> GetInscripciones(
             var filtroEstado = estado.Trim();
             consulta = consulta.Where(n => n.EstadoEnvio == filtroEstado);
         }
+
+
         if (perfil.Rol is Roles.Estudiante)
         {
             var carnetPropio = await CarnetAsync(db, perfil, ct);
-            consulta = consulta.Where(n => n.CarnetEstudiante == carnetPropio);
-        }
 
+            consulta = consulta.Where(n =>
+                n.CarnetEstudiante == carnetPropio &&
+                n.IdUsuarioDestino == perfil.IdUsuario);
+        }
+        else if (perfil.Rol is Roles.Docente)
+        {
+            consulta = consulta.Where(n =>
+                n.IdUsuarioDestino == perfil.IdUsuario);
+        }
         return await consulta
             .OrderByDescending(n => n.FechaProgramada)
             .Select(n => new NotificacionResumen(

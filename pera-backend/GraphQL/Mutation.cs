@@ -568,11 +568,95 @@ public async Task<EstudianteRegistrado> RegistrarEstudianteAsync(
         }
 
         await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+
+
+        sesion.EstadoSesion = "Programada";
+        sesion.ActualizadoEn = DateTime.UtcNow;
+
+        // Generar notificaciones automaticas
+        var estudiantesNotificar = await (
+            from a in db.AsignacionesTutoria.AsNoTracking()
+            join e in db.Estudiantes.AsNoTracking()
+                on a.CarnetEstudiante equals e.Carnet
+            join u in db.Usuarios.AsNoTracking()
+                on e.IdUsuario equals u.IdUsuario
+            where idAsignaciones.Contains(a.IdAsignacion)
+            select new
+            {
+                e.Carnet,
+                u.IdUsuario,
+                u.Correo
+            }
+        ).Distinct().ToListAsync(ct);
+
+        var docentesNotificar = await (
+            from d in db.Docentes.AsNoTracking()
+            join u in db.Usuarios.AsNoTracking()
+                on d.IdUsuario equals u.IdUsuario
+            where idsDocentes.Contains(d.IdDocente)
+            select new
+            {
+                d.IdDocente,
+                u.IdUsuario,
+                u.Correo
+            }
+        ).ToListAsync(ct);
+
+        foreach (var estudiante in estudiantesNotificar)
+        {
+            db.Notificaciones.Add(new Notificacione
+            {
+                IdSesion = sesion.IdSesion,
+                CarnetEstudiante = estudiante.Carnet,
+                IdUsuarioDestino = estudiante.IdUsuario,
+                CorreoDestino = estudiante.Correo,
+                Tipo = "Programacion",
+                Mensaje = $"Se programó la sesión de tutoría #{sesion.IdSesion}.",
+                FechaProgramada = DateTime.UtcNow,
+                EstadoEnvio = "Pendiente"
+            });
+        }
+
+        foreach (var docente in docentesNotificar)
+        {
+            db.Notificaciones.Add(new Notificacione
+            {
+                IdSesion = sesion.IdSesion,
+                CarnetEstudiante = null,
+                IdUsuarioDestino = docente.IdUsuario,
+                CorreoDestino = docente.Correo,
+                Tipo = "Programacion",
+                Mensaje = $"Se programó la sesión de tutoría #{sesion.IdSesion}.",
+                FechaProgramada = DateTime.UtcNow,
+                EstadoEnvio = "Pendiente"
+            });
+        }
+
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+            when (ex.InnerException is Npgsql.PostgresException pg &&
+                pg.SqlState == "P0001")
+        {
+            await tx.RollbackAsync(ct);
+
+            throw new GraphQLException(pg.MessageText);
+        }
 
         return new SesionProgramada(
-            sesion.IdSesion, sesion.FechaInicio, sesion.FechaFin, sesion.Modalidad,
-            sesion.EstadoSesion, idsDocentes.Length, idAsignaciones.Length);
+            sesion.IdSesion,
+            sesion.FechaInicio,
+            sesion.FechaFin,
+            sesion.Modalidad,
+            sesion.EstadoSesion,
+            idsDocentes.Length,
+            idAsignaciones.Length);
+
+            
     }
 
     [Authorize(Roles = [Roles.Administracion, Roles.Coordinacion, Roles.Jefatura, Roles.Docente])]
