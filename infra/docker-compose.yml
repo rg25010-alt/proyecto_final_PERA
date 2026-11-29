@@ -1,4 +1,3 @@
-
 services:
   postgres:
     image: postgres:17
@@ -16,6 +15,53 @@ services:
     volumes:
       - pera_data:/var/lib/postgresql/data
       - ../database:/docker-entrypoint-initdb.d:ro
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: pera-mailpit
+    restart: unless-stopped
+
+    # SMTP interno para el backend; la bandeja web se publica en el host.
+    expose:
+      - "1025"
+    ports:
+      - "8025:8025"
+
+  # Opcional: docker compose --profile backend up -d --build
+  # Requiere Jwt__Key configurada en .env (ver .env.example).
+  pera-backend:
+    profiles:
+      - backend
+    build:
+      context: ..
+      dockerfile: pera-backend/Dockerfile
+    container_name: pera-backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - mailpit
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-pera_db};Username=${POSTGRES_USER:-pera_user};Password=${POSTGRES_PASSWORD:-};TrustServerCertificate=true"
+      Jwt__Key: ${Jwt__Key:-}
+      Jwt__Issuer: ${Jwt__Issuer:-Pera.Backend}
+      Jwt__Audience: ${Jwt__Audience:-Pera.Frontend}
+      Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-30}
+      Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-7}
+
+      # Por defecto apunta a Mailpit. Para Gmail, sobrescribir en .env.
+      SMTP_ENABLED: ${SMTP_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-no-reply@pera.fmo.ues.edu.sv}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Sistema PERA - FMO UES}
+      SMTP_USE_STARTTLS: ${SMTP_USE_STARTTLS:-false}
+
+    ports:
+      - "5080:8080"
 
 volumes:
   pera_data:

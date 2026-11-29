@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pera.Backend.Datos;
 using Pera.Backend.GraphQL;
 using Pera.Backend.Seguridad;
+using Pera.Backend.Services.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,11 @@ builder.Services.AddScoped<ServicioAcceso>();
 
 builder.Services.AddDbContext<PeraDbContext>(options =>
     options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
+
+var ajustesSmtp = SmtpSettings.Bind(builder.Configuration);
+builder.Services.AddSingleton(ajustesSmtp);
+builder.Services.AddSingleton<IEmailService, MailKitEmailService>();
+builder.Services.AddHostedService<NotificacionEmailWorker>();
 
 builder.Services
     .AddGraphQLServer()

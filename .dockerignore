@@ -1,0 +1,9 @@
+.git/
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+pera-frontend/dist/
+**/.env
+**/.env.*
+!**/.env.example
