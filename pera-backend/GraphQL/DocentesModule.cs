@@ -7,9 +7,61 @@ using Pera.Backend.Seguridad;
 
 namespace Pera.Backend.GraphQL;
 
+[ExtendObjectType(typeof(Query))]
+public sealed class DocentesQueries
+{
+    [Authorize(Roles = [Roles.Administracion, Roles.Coordinacion, Roles.Jefatura, Roles.Docente])]
+    public async Task<List<DocenteResumen>> GetDocentes(
+        PeraDbContext db,
+        [Service] UsuarioActual usuario,
+        CancellationToken ct)
+    {
+        var perfil = await usuario.ObtenerAsync(ct);
+
+        var consulta = db.Docentes
+            .AsNoTracking()
+            .Include(d => d.IdUsuarioNavigation)
+            .Include(d => d.IdDepartamentoNavigation)
+            .AsQueryable();
+
+        if (perfil.Rol is Roles.Jefatura or Roles.Docente)
+            consulta = consulta.Where(d => d.IdDepartamento == perfil.IdDepartamento);
+
+        return await consulta
+            .OrderBy(d => d.IdDocente)
+            .Select(d => new DocenteResumen(
+                d.IdDocente,
+                d.IdUsuario,
+                d.IdDepartamento,
+                d.CodigoDocente,
+                d.IdUsuarioNavigation.Nombres,
+                d.IdUsuarioNavigation.Apellidos,
+                d.IdUsuarioNavigation.Correo,
+                d.IdDepartamentoNavigation.Nombre,
+                d.Activo
+            ))
+            .ToListAsync(ct);
+    }
+}
+
 [ExtendObjectType(typeof(Mutation))]
 public sealed class DocentesMutations
 {
+    [Authorize(Roles = [Roles.Jefatura])]
+    public async Task<bool> CambiarEstadoDocenteAsync(long idDocente, bool activo,
+        PeraDbContext db, [Service] UsuarioActual usuario, CancellationToken ct)
+    {
+        var perfil = await usuario.ObtenerAsync(ct);
+        await using var tx = await db.IniciarAsync(perfil.IdUsuario, ct);
+        var filas = await db.Docentes
+            .Where(d => d.IdDocente == idDocente && db.Usuarios.Any(u =>
+                u.IdUsuario == perfil.IdUsuario && u.Activo && u.IdRolNavigation.Codigo == Roles.Jefatura &&
+                u.IdDepartamento == d.IdDepartamento))
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Activo, activo), ct);
+        await tx.CommitAsync(ct);
+        return filas == 1;
+    }
+
     [Authorize(Roles = [Roles.Jefatura])]
     public async Task<DocenteResumen> CrearDocenteAsync(
         CrearDocenteInput input,
