@@ -4,9 +4,8 @@
       <div>
         <p class="pera-eyebrow">Jefatura de Departamento · PERA</p>
         <h1 class="pera-page-title">Administrar docentes</h1>
-        <p class="pera-page-subtitle">Registra, edita, activa y desactiva docentes del programa.</p>
+        <p class="pera-page-subtitle">Registra, edita, activa y desactiva docentes de tu departamento.</p>
       </div>
-      <span class="pera-badge pera-badge--info">Datos ficticios</span>
     </header>
 
     <div class="pera-grid pera-grid--3 resumen">
@@ -29,14 +28,19 @@
 
     <section class="pera-card pera-section bloque">
       <h2 class="pera-card__title">{{ editandoId === 0 ? 'Registrar docente' : 'Editar docente' }}</h2>
-      <p class="pera-muted">Completa los datos del docente. Todos los campos son obligatorios.</p>
+      <p class="pera-muted">El docente se da de alta en el departamento de la jefatura.</p>
 
       <form (ngSubmit)="guardarDocente()">
         <div class="pera-form-grid">
           <div class="pera-field">
-            <label for="nombre">Nombre completo</label>
-            <input id="nombre" name="nombre" class="pera-input" type="text"
-              placeholder="Ej. Ana Martínez" [(ngModel)]="formulario.nombre" required />
+            <label for="nombres">Nombres</label>
+            <input id="nombres" name="nombres" class="pera-input" type="text"
+              placeholder="Ej. Ana María" [(ngModel)]="formulario.nombres" required />
+          </div>
+          <div class="pera-field">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" name="apellidos" class="pera-input" type="text"
+              placeholder="Ej. Martínez López" [(ngModel)]="formulario.apellidos" required />
           </div>
           <div class="pera-field">
             <label for="correo">Correo institucional</label>
@@ -44,28 +48,24 @@
               placeholder="docente@ues.edu.sv" [(ngModel)]="formulario.correo" required />
           </div>
           <div class="pera-field">
-            <label for="departamento">Departamento</label>
-            <select id="departamento" name="departamento" class="pera-select"
-              [(ngModel)]="formulario.departamento" required>
-              <option value="">Selecciona un departamento</option>
-              <option value="Informática">Informática</option>
-              <option value="Matemática">Matemática</option>
-              <option value="Física">Física</option>
-              <option value="Industrial">Industrial</option>
-            </select>
+            <label for="codigoDocente">Código de docente</label>
+            <input id="codigoDocente" name="codigoDocente" class="pera-input" type="text"
+              placeholder="Ej. DOC-002" [(ngModel)]="formulario.codigoDocente" required />
           </div>
-          <div class="pera-field">
-            <label for="especialidad">Especialidad</label>
-            <input id="especialidad" name="especialidad" class="pera-input" type="text"
-              placeholder="Ej. Programación" [(ngModel)]="formulario.especialidad" required />
-          </div>
+          @if (editandoId === 0) {
+            <div class="pera-field">
+              <label for="clave">Clave inicial</label>
+              <input id="clave" name="clave" class="pera-input" type="password"
+                placeholder="Mínimo 8 caracteres" [(ngModel)]="formulario.clave" required minlength="8" />
+            </div>
+          }
         </div>
         <div class="pera-form-actions">
           <button type="button" class="pera-btn pera-btn--outline" (click)="limpiarFormulario()">
             Cancelar / Limpiar
           </button>
-          <button type="submit" class="pera-btn">
-            {{ editandoId === 0 ? 'Guardar docente' : 'Guardar cambios' }}
+          <button type="submit" class="pera-btn" [disabled]="guardando">
+            {{ guardando ? 'Guardando…' : (editandoId === 0 ? 'Guardar docente' : 'Guardar cambios') }}
           </button>
         </div>
       </form>
@@ -101,18 +101,18 @@
             <tr>
               <th>Docente</th>
               <th>Correo</th>
+              <th>Código</th>
               <th>Departamento</th>
-              <th>Especialidad</th>
               <th>Estado</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let docente of docentesFiltrados()">
-              <td><strong>{{ docente.nombre }}</strong></td>
+              <td><strong>{{ docente.nombres }} {{ docente.apellidos }}</strong></td>
               <td>{{ docente.correo }}</td>
+              <td>{{ docente.codigoDocente }}</td>
               <td>{{ docente.departamento }}</td>
-              <td>{{ docente.especialidad }}</td>
               <td>
                 <span class="pera-badge pera-badge--success" [class.pera-badge--danger]="!docente.activo">
                   {{ docente.activo ? 'Activo' : 'Inactivo' }}
@@ -120,23 +120,23 @@
               </td>
               <td>
                 <div class="pera-table__actions">
-                  <button type="button" class="pera-btn pera-btn--outline pera-btn--sm" (click)="editarDocente(docente)">
-                    Editar
-                  </button>
-                  <button type="button" class="pera-btn pera-btn--outline pera-btn--sm" (click)="cambiarEstado(docente)">
+                  <button type="button" class="pera-btn pera-btn--outline pera-btn--sm"
+                    (click)="editarDocente(docente)">Editar</button>
+                  <button type="button" class="pera-btn pera-btn--outline pera-btn--sm"
+                    (click)="cambiarEstado(docente)">
                     {{ docente.activo ? 'Desactivar' : 'Activar' }}
                   </button>
                 </div>
               </td>
             </tr>
             <tr *ngIf="docentesFiltrados().length === 0">
-              <td colspan="6" class="sin-resultados">No se encontraron docentes.</td>
+              <td colspan="6" class="sin-resultados">
+                {{ cargando ? 'Cargando docentes…' : 'No se encontraron docentes.' }}
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
-
-    <p class="nota">Esta pantalla es una demostración. Los cambios no se guardan en una base de datos y se perderán al recargar.</p>
   </div>
 </main>

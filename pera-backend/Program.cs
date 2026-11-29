@@ -21,7 +21,11 @@ builder.Services
     .AddGraphQLServer()
     .AddAuthorization()
     .AddQueryType<Query>()
+    .AddTypeExtension<HabilitacionesEgresoQueries>()
+    .AddTypeExtension<ReportesQueries>()
     .AddMutationType<Mutation>()
+    .AddTypeExtension<HabilitacionesEgresoMutations>()
+    .AddTypeExtension<DocentesMutations>()
     .ModifyRequestOptions(opt => opt.IncludeExceptionDetails = builder.Environment.IsDevelopment());
 
 

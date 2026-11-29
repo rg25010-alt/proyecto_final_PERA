@@ -142,9 +142,18 @@ public async Task<InscripcionRegistrada> RegistrarInscripcionAsync(
     };
 
     db.Inscripciones.Add(inscripcion);
-    await db.SaveChangesAsync(ct);
 
-    await tx.CommitAsync(ct);
+    try
+    {
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+        when (ex.InnerException is Npgsql.PostgresException pg && pg.SqlState == "P0001")
+    {
+        await tx.RollbackAsync(ct);
+        throw new GraphQLException(pg.MessageText);
+    }
 
     return new InscripcionRegistrada(
         inscripcion.IdInscripcion,
@@ -417,22 +426,32 @@ public async Task<EstudianteRegistrado> RegistrarEstudianteAsync(
         };
 
         db.AsignacionesTutoria.Add(asignacion);
-        await db.SaveChangesAsync(ct);
 
-        foreach (var tutor in tutores)
+        try
         {
-            db.AsignacionDocentes.Add(new AsignacionDocente
-            {
-                IdAsignacion = asignacion.IdAsignacion,
-                IdDocente = tutor.IdDocente,
-                AreaRefuerzo = tutor.AreaRefuerzo.Trim(),
-                Activo = true,
-                FechaAsignacion = hoy
-            });
-        }
+            await db.SaveChangesAsync(ct);
 
-        await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+            foreach (var tutor in tutores)
+            {
+                db.AsignacionDocentes.Add(new AsignacionDocente
+                {
+                    IdAsignacion = asignacion.IdAsignacion,
+                    IdDocente = tutor.IdDocente,
+                    AreaRefuerzo = tutor.AreaRefuerzo.Trim(),
+                    Activo = true,
+                    FechaAsignacion = hoy
+                });
+            }
+
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+            when (ex.InnerException is Npgsql.PostgresException pg && pg.SqlState == "P0001")
+        {
+            await tx.RollbackAsync(ct);
+            throw new GraphQLException(pg.MessageText);
+        }
 
         return new AsignacionTutoriaCreada(
             asignacion.IdAsignacion, carnet, periodo, asignacion.NumeroIntento,

@@ -291,6 +291,76 @@ FOR EACH ROW
 EXECUTE FUNCTION fn_actualizar_intentos_fallidos();
 
 -- ============================================================================
+-- VALIDACION DE CUM PARA INGRESO AL PERA
+-- ============================================================================
+
+-- El parametro se lee en cada operacion para que un cambio de umbral no
+-- requiera recrear los triggers. Si no hay fila, se aplica el valor 7.00.
+CREATE OR REPLACE FUNCTION fn_umbral_cum_riesgo()
+RETURNS numeric(4,2)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT COALESCE(
+        (SELECT p.valor_numerico
+           FROM parametros_pera p
+          WHERE p.codigo = 'UMBRAL_CUM_RIESGO'
+          LIMIT 1),
+        7.00
+    );
+$$;
+
+CREATE OR REPLACE FUNCTION fn_validar_cum_pera()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_carnet varchar(20);
+    v_cum    numeric(4,2);
+    v_umbral numeric(4,2);
+BEGIN
+    v_carnet := NEW.carnet_estudiante;
+
+    SELECT e.cum_actual
+      INTO v_cum
+      FROM estudiantes e
+     WHERE e.carnet = v_carnet;
+
+    IF NOT FOUND THEN
+        RETURN NEW;
+    END IF;
+
+    v_umbral := fn_umbral_cum_riesgo();
+
+    IF v_cum >= v_umbral THEN
+        RAISE EXCEPTION
+            'El estudiante posee un CUM igual o superior a % y no requiere ingreso al PERA.',
+            to_char(v_umbral, 'FM9990D00');
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_validar_cum_inscripcion
+ON inscripciones;
+
+CREATE TRIGGER trg_validar_cum_inscripcion
+BEFORE INSERT OR UPDATE OF carnet_estudiante, estado
+ON inscripciones
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_cum_pera();
+
+DROP TRIGGER IF EXISTS trg_validar_cum_asignacion
+ON asignaciones_tutoria;
+
+CREATE TRIGGER trg_validar_cum_asignacion
+BEFORE INSERT OR UPDATE OF carnet_estudiante
+ON asignaciones_tutoria
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_cum_pera();
+
+-- ============================================================================
 -- ALERTAS TEMPRANAS POR CUM DE RIESGO
 -- ============================================================================
 
@@ -303,16 +373,7 @@ DECLARE
     v_id_usuario bigint;
     v_correo varchar(160);
 BEGIN
-    SELECT p.valor_numerico
-      INTO v_umbral
-      FROM parametros_pera p
-     WHERE p.codigo = 'UMBRAL_CUM_RIESGO'
-     LIMIT 1;
-
-
-    IF v_umbral IS NULL THEN
-        RETURN NEW;
-    END IF;
+    v_umbral := fn_umbral_cum_riesgo();
 
     IF TG_OP = 'UPDATE' THEN
         IF NOT (
@@ -331,7 +392,16 @@ BEGIN
     SELECT u.id_usuario, u.correo
       INTO v_id_usuario, v_correo
       FROM usuarios u
-     WHERE u.id_usuario = NEW.id_usuario;
+      JOIN roles r
+        ON r.id_rol = u.id_rol
+     WHERE r.codigo = 'COORDINACION_PERA'
+       AND u.activo = true
+     ORDER BY u.id_usuario
+     LIMIT 1;
+
+    IF NOT FOUND THEN
+        RETURN NEW;
+    END IF;
 
     INSERT INTO notificaciones (
         id_sesion,
