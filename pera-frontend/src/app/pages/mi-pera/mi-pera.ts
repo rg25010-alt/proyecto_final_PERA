@@ -1,5 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+
+import { ResumenMiPera, ServicioMiPera } from '../../services/mi-pera';
+
+type EstadoCarga = 'cargando' | 'listo' | 'error';
 
 @Component({
   selector: 'app-mi-pera',
@@ -7,32 +11,54 @@ import { CommonModule } from '@angular/common';
   templateUrl: './mi-pera.html',
   styleUrl: './mi-pera.scss'
 })
-export class MiPera {
-  // Información de ejemplo. Luego se obtendrá de la base de datos.
-  readonly estudiante = {
-    nombre: 'María Fernanda López',
-    carnet: 'LM23001',
-    carrera: 'Ingeniería de Sistemas Informáticos',
-    cum: 7.85,
-    uvAprobadas: 96,
-    uvInscritas: 20,
-    estado: 'En seguimiento'
-  };
+export class MiPera implements OnInit {
 
-  readonly tutores = [
-    { nombre: 'Lic. Ana Martínez', asignatura: 'Matemática I', correo: 'ana.martinez@ejemplo.edu.sv' },
-    { nombre: 'Ing. Roberto Pérez', asignatura: 'Programación I', correo: 'roberto.perez@ejemplo.edu.sv' }
-  ];
+  private readonly servicio = inject(ServicioMiPera);
 
-  readonly historial = [
-    { fecha: '2026-11-04', actividad: 'Tutoría de Matemática I', detalle: 'Repaso de funciones', estado: 'Completada' },
-    { fecha: '2026-11-10', actividad: 'Tutoría de Programación I', detalle: 'Ejercicios de ciclos', estado: 'Completada' },
-    { fecha: '2026-11-26', actividad: 'Tutoría de Matemática I', detalle: 'Preparación de evaluación', estado: 'Programada' }
-  ];
-
+  readonly estado = signal<EstadoCarga>('cargando');
+  readonly error = signal('');
+  readonly datos = signal<ResumenMiPera | null>(null);
   readonly mostrarHistorial = signal(true);
 
-  cambiarHistorial() {
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.estado.set('cargando');
+    this.error.set('');
+
+    this.servicio.consultar().subscribe({
+      next: datos => {
+        this.datos.set(datos);
+        this.estado.set('listo');
+      },
+      error: error => {
+        this.error.set(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo cargar tu expediente. Revisá la conexión e intentá de nuevo.'
+        );
+        this.estado.set('error');
+      }
+    });
+  }
+
+  iniciales(nombre: string): string {
+    const siglas = nombre
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(parte => parte[0]?.toUpperCase() ?? '');
+
+    return siglas.join('') || '?';
+  }
+
+  esProgramada(estado: string): boolean {
+    return /program/i.test(estado);
+  }
+
+  cambiarHistorial(): void {
     this.mostrarHistorial.update(valor => !valor);
   }
 }

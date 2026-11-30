@@ -46,6 +46,35 @@ public sealed class EstudiantesQueries
             .ToListAsync(ct);
     }
 
+    // El carné se resuelve desde el usuario autenticado: la query no acepta
+    // carnet ni idUsuario como argumento, para no exponer expedientes ajenos.
+    [Authorize(Roles = [Roles.Estudiante])]
+    public async Task<MiExpedienteResumen?> GetMiExpediente(
+        PeraDbContext db,
+        [Service] UsuarioActual usuario,
+        CancellationToken ct)
+    {
+        var perfil = await usuario.ObtenerAsync(ct);
+
+        return await db.Estudiantes
+            .AsNoTracking()
+            .Where(e => e.IdUsuario == perfil.IdUsuario)
+            .Select(e => new MiExpedienteResumen(
+                e.Carnet,
+                e.IdUsuario,
+                e.IdCarrera,
+                e.IdUsuarioNavigation.Nombres,
+                e.IdUsuarioNavigation.Apellidos,
+                e.IdUsuarioNavigation.Correo,
+                e.CorreoContacto,
+                e.CumActual,
+                e.IntentosFallidos,
+                e.IdCarreraNavigation.NombreCarrera,
+                e.IdCarreraNavigation.IdDepartamento
+            ))
+            .SingleOrDefaultAsync(ct);
+    }
+
     [Authorize(Roles = [
         Roles.Administracion, Roles.Coordinacion, Roles.Jefatura, Roles.Docente, Roles.Estudiante
     ])]
