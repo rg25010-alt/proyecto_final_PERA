@@ -35,8 +35,6 @@ export class SesionFormulario implements OnInit {
 
   private readonly servicio = inject(ServicioTutorias);
 
-  private idDocente = 0;
-
   readonly hoy = this.fechaLocal(new Date());
 
   estudiantes: EstudianteSesion[] = [];
@@ -50,6 +48,7 @@ export class SesionFormulario implements OnInit {
   readonly error = signal('');
   readonly filtro = signal('Todas');
   readonly guardando = signal(false);
+  readonly cargando = signal(true);
 
   readonly sesionesFiltradas = computed(() =>
 
@@ -72,7 +71,6 @@ export class SesionFormulario implements OnInit {
 
       const datos = await this.servicio.estudiantesAsignados();
 
-      this.idDocente = datos.idDocente;
       this.estudiantes = datos.estudiantes;
 
     } catch (error) {
@@ -137,6 +135,10 @@ export class SesionFormulario implements OnInit {
     } catch {
 
       this.error.set('No se pudieron cargar las sesiones.');
+
+    } finally {
+
+      this.cargando.set(false);
 
     }
 
@@ -255,7 +257,7 @@ export class SesionFormulario implements OnInit {
       a.areaRefuerzo === f.materia
     ) || [];
 
-    if (asignaciones.length !== 1 || !this.idDocente) {
+    if (asignaciones.length !== 1 || !estudiante?.idDocente) {
 
       this.error.set(
         'No se pudo identificar la asignación del estudiante.'
@@ -289,9 +291,9 @@ export class SesionFormulario implements OnInit {
 
           ubicacionEnlace: f.ubicacion.trim(),
 
-          idDocenteResponsable: this.idDocente,
+          idDocenteResponsable: estudiante.idDocente,
 
-          idDocentes: [this.idDocente],
+          idDocentes: [estudiante.idDocente],
 
           idAsignacionesParticipantes: [
             asignacion.idAsignacion

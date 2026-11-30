@@ -5,7 +5,7 @@
     @case ('acceso') {
       <p class="pera-muted">Se requiere una sesión de Coordinación PERA para gestionar tutores.</p>
     }
-    @case ('cargando') { <p role="status">Cargando tutores…</p> }
+    @case ('cargando') { <p role="status" class="pera-alert">Cargando tutores…</p> }
     @case ('error') {
       <div><button type="button" class="pera-btn pera-btn--outline" (click)="cargar()">Reintentar</button></div>
     }

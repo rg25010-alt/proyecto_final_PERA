@@ -7,6 +7,7 @@
         <p class="pera-page-subtitle">Registra asistencia, bitácora, calificaciones y acuerdos de cada sesión.</p>
       </div>
     </header>
+    <p *ngIf="error" class="pera-alert pera-alert--danger" role="alert">{{ error }}</p>
 
     <div class="columnas">
       <section class="pera-card">
@@ -27,7 +28,8 @@
             <span>{{ tutoria.materia }} · {{ tutoria.fecha | date:'dd/MM/yyyy' }}</span>
             <span class="pera-badge pera-badge--info">{{ tutoria.asistencia }}</span>
           </button>
-          <p *ngIf="tutoriasFiltradas.length === 0" class="pera-empty">No se encontraron tutorías.</p>
+          <p *ngIf="cargando" class="pera-alert" role="status">Cargando tutorías…</p>
+          <p *ngIf="!cargando && !error && tutoriasFiltradas.length === 0" class="pera-empty">No se encontraron tutorías.</p>
         </div>
       </section>
 
@@ -73,12 +75,11 @@
           </div>
           <p *ngIf="mensaje" class="pera-alert pera-alert--success" role="status">{{ mensaje }}</p>
           <div class="pera-form-actions">
-            <button type="button" class="pera-btn pera-btn--outline" (click)="limpiar()">Cerrar</button>
-            <button type="submit" class="pera-btn">Guardar seguimiento</button>
+            <button type="button" class="pera-btn pera-btn--outline" (click)="limpiar()" [disabled]="guardando">Cerrar</button>
+            <button type="submit" class="pera-btn" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar seguimiento' }}</button>
           </div>
         </form>
       </section>
     </div>
-    <p class="aviso-demo"></p>
   </div>
 </main>

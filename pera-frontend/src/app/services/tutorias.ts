@@ -38,6 +38,16 @@ interface DatosAsignacion {
   };
 }
 
+export interface EstudianteTutorado {
+  idAsignacion: number;
+  carnet: string;
+  nombres: string;
+  apellidos: string;
+  carrera: string;
+  estadoPera: string;
+  areaRefuerzo: string;
+}
+
 export interface SesionTutoria {
   idSesion: number;
   fechaInicio: string;
@@ -60,6 +70,7 @@ export interface NuevaSesion {
 }
 
 export interface EstudianteSesion {
+  idDocente: number;
   carnet: string;
   nombre: string;
   asignaciones: {
@@ -261,7 +272,11 @@ export class ServicioTutorias {
 
   // Consultar los estudiantes asignados al docente
 
-  async estudiantesAsignados() {
+  // El backend filtra por el docente autenticado; no se pide el catálogo global.
+  async misEstudiantesTutorados(): Promise<{
+    idDocente: number;
+    estudiantes: EstudianteTutorado[];
+  }> {
 
     const query = `
       query {
@@ -275,45 +290,35 @@ export class ServicioTutorias {
           activo
         }
 
-        estudiantes {
-          carnet
-          nombres
-          apellidos
-        }
-
-        asignacionesTutoria {
+        misEstudiantesTutorados {
           idAsignacion
           carnetEstudiante
+          nombres
+          apellidos
+          nombreCarrera
           estadoPera
+          areaRefuerzo
         }
       }
     `;
 
     const datos = await firstValueFrom(
       this.graph.post<{
-
-        miPerfil: {
-          idUsuario: number;
-        };
-
+        miPerfil: { idUsuario: number };
         docentes: {
-          idDocente: number;
+          idDocente: string;
           idUsuario: number;
           activo: boolean;
         }[];
-
-        estudiantes: {
-          carnet: string;
+        misEstudiantesTutorados: {
+          idAsignacion: string;
+          carnetEstudiante: string;
           nombres: string;
           apellidos: string;
-        }[];
-
-        asignacionesTutoria: {
-          idAsignacion: number;
-          carnetEstudiante: string;
+          nombreCarrera: string;
           estadoPera: string;
+          areaRefuerzo: string;
         }[];
-
       }>(query)
     );
 
@@ -326,53 +331,59 @@ export class ServicioTutorias {
       throw new Error('No se encontró el docente activo.');
     }
 
+    return {
+      idDocente: Number(docente.idDocente),
+      estudiantes: datos.misEstudiantesTutorados.map(e => ({
+        idAsignacion: Number(e.idAsignacion),
+        carnet: e.carnetEstudiante,
+        nombres: e.nombres,
+        apellidos: e.apellidos,
+        carrera: e.nombreCarrera,
+        estadoPera: e.estadoPera,
+        areaRefuerzo: e.areaRefuerzo,
+      })),
+    };
+
+  }
+
+  async estudiantesAsignados() {
+
+    const { idDocente, estudiantes: tutorados } =
+      await this.misEstudiantesTutorados();
+
+    const grupos = new Map<string, EstudianteTutorado[]>();
+
+    for (const tutorado of tutorados) {
+      const grupo = grupos.get(tutorado.carnet) ?? [];
+      grupo.push(tutorado);
+      grupos.set(tutorado.carnet, grupo);
+    }
+
     const estudiantes: EstudianteSesion[] = [];
 
-    for (const estudiante of datos.estudiantes) {
+    for (const [carnet, asignaciones] of grupos) {
 
-      const asignaciones = datos.asignacionesTutoria.filter(a =>
-        a.carnetEstudiante === estudiante.carnet &&
-        a.estadoPera === 'En Curso'
-      );
-
-      if (asignaciones.length === 0) {
+      if (!asignaciones.some(a => a.estadoPera === 'En Curso')) {
         continue;
       }
 
-      const resultado = await firstValueFrom(
-        this.consultar(estudiante.carnet)
-      );
+      const primero = asignaciones[0];
 
-      const propias = resultado.asignaciones.filter(a =>
-        a.tutor.id === Number(docente.idDocente) &&
-        asignaciones.some(x =>
-          Number(x.idAsignacion) === a.id
-        )
-      );
-
-      if (propias.length > 0) {
-
-        estudiantes.push({
-
-          carnet: estudiante.carnet,
-
-          nombre: estudiante.nombres + ' ' + estudiante.apellidos,
-
-          asignaciones: propias.map(a => ({
-            idAsignacion: a.id,
+      estudiantes.push({
+        idDocente,
+        carnet,
+        nombre: primero.nombres + ' ' + primero.apellidos,
+        asignaciones: asignaciones
+          .filter(a => a.estadoPera === 'En Curso')
+          .map(a => ({
+            idAsignacion: a.idAsignacion,
             areaRefuerzo: a.areaRefuerzo
           }))
-
-        });
-
-      }
+      });
 
     }
 
-    return {
-      idDocente: Number(docente.idDocente),
-      estudiantes
-    };
+    return { estudiantes };
 
   }
 

@@ -43,6 +43,8 @@ export class Calendario implements OnInit {
   ];
 
   readonly sesiones = signal<Sesion[]>([]);
+  readonly cargando = signal(true);
+  readonly error = signal('');
 
   // Consultar las sesiones registradas en el backend
 
@@ -52,6 +54,8 @@ export class Calendario implements OnInit {
 
       next: datos => {
 
+        this.cargando.set(false);
+        this.error.set('');
         this.sesiones.set(datos.map(s => {
 
           const fecha = new Date(s.fechaInicio);
@@ -83,6 +87,8 @@ export class Calendario implements OnInit {
 
       error: error => {
         console.error('Error al consultar sesiones:', error);
+        this.cargando.set(false);
+        this.error.set('No se pudieron cargar las sesiones. Revisá la conexión e intentá de nuevo.');
       }
 
     });

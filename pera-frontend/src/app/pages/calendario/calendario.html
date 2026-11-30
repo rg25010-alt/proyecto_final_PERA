@@ -9,6 +9,13 @@
       <button type="button" class="pera-btn pera-btn--outline" (click)="irHoy()">Ir al mes actual</button>
     </header>
 
+    @if (cargando()) {
+      <p class="pera-alert" role="status">Cargando sesiones…</p>
+    }
+    @if (error()) {
+      <p class="pera-alert pera-alert--danger" role="alert">{{ error() }}</p>
+    }
+
     <section class="pera-card pera-filter-bar filtros" aria-label="Filtros de tutorías">
       <div class="pera-field">
         <label for="filtro-modalidad">Modalidad</label>
@@ -87,6 +94,5 @@
         </section>
       </aside>
     </div>
-    <p class="pera-muted pera-text-small aviso">Datos de demostración. La integración con el backend se realizará posteriormente.</p>
   </div>
 </main>

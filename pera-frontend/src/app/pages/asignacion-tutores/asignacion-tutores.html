@@ -8,6 +8,12 @@
     </header>
     <section class="pera-card" aria-labelledby="titulo-estudiante">
       <h2 id="titulo-estudiante" class="pera-section-title">Expediente del estudiante</h2>
+      @if (listado.cargando()) {
+        <p role="status" class="pera-alert">Cargando estudiantes…</p>
+      }
+      @if (listado.error()) {
+        <p role="alert" class="pera-alert pera-alert--danger">{{ listado.error() }}</p>
+      }
       @if (listado.estudiantes().length) {
         <label class="pera-field">
           <span class="pera-label">Estudiante</span>
@@ -18,7 +24,7 @@
             }
           </select>
         </label>
-      } @else {
+      } @else if (!listado.cargando() && !listado.error()) {
         <p class="pera-muted" role="status">Todavía no hay expedientes disponibles para asignar tutores.</p>
       }
       @for (alumno of seleccion(); track alumno.carnet) {

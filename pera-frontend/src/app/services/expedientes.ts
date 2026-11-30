@@ -10,7 +10,8 @@ import {
   startWith,
   switchMap,
   catchError,
-  firstValueFrom
+  firstValueFrom,
+  from
 } from 'rxjs';
 
 import { Carrera, Expediente, NuevoExpediente } from '../models/expediente';
@@ -291,8 +292,11 @@ export class ListadoAutorizadoGraphQL extends ListadoAutorizado {
   private readonly graph = inject(ServicioGraphQL);
   private readonly acceso = inject(Acceso);
   private readonly router = inject(Router);
+  private readonly tutorias = inject(ServicioTutorias);
 
   readonly estudiantes = signal<EstudianteListado[]>([]);
+  readonly cargando = signal(false);
+  readonly error = signal('');
 
   constructor() {
 
@@ -303,6 +307,8 @@ export class ListadoAutorizadoGraphQL extends ListadoAutorizado {
       const perfil = this.acceso.perfil();
 
       this.estudiantes.set([]);
+      this.cargando.set(false);
+      this.error.set('');
 
       if (!perfil || perfil.rol === 'Estudiante') {
         return;
@@ -325,13 +331,36 @@ export class ListadoAutorizadoGraphQL extends ListadoAutorizado {
             ruta === '/asignacion-tutores'
           ) {
 
-            return consultarListado(this.graph).pipe(
+            this.cargando.set(true);
+            this.error.set('');
+
+            const consulta = perfil.rol === 'DocenteTutor'
+              ? from(this.tutorias.misEstudiantesTutorados()).pipe(
+                map(({ estudiantes }) => estudiantes.map((e): EstudianteListado => ({
+                  carnet: e.carnet,
+                  nombre: e.nombres + ' ' + e.apellidos,
+                  carrera: e.carrera,
+                  departamento: 'No disponible',
+                  cum: 0,
+                  estadoPera: e.estadoPera,
+                })))
+              )
+              : consultarListado(this.graph);
+
+            return consulta.pipe(
 
               catchError(error => {
 
                 console.error(
                   'Error al consultar estudiantes:',
                   error
+                );
+
+                this.cargando.set(false);
+                this.error.set(
+                  error instanceof Error && error.message
+                    ? error.message
+                    : 'No se pudo cargar el listado de estudiantes.'
                 );
 
                 return of([]);
@@ -349,6 +378,7 @@ export class ListadoAutorizadoGraphQL extends ListadoAutorizado {
       ).subscribe(datos => {
 
         this.estudiantes.set(datos);
+        this.cargando.set(false);
 
       });
 

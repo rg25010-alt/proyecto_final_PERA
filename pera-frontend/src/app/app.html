@@ -52,6 +52,9 @@
         <button class="pera-btn pera-btn--topbar pera-btn--salir" type="button" (click)="salir()" [disabled]="saliendo()">
           Cerrar sesión
         </button>
+        @if (error()) {
+          <p role="alert" class="pera-alert pera-alert--danger pera-alert--topbar">{{ error() }}</p>
+        }
       </div>
     }
   </div>
@@ -88,9 +91,6 @@
           <strong>{{ perfilActual.nombre }}</strong>
           <span>{{ vistas[perfilActual.rol].titulo }}</span>
         </p>
-        @if (error()) {
-          <p role="alert" class="pera-alert pera-alert--danger">{{ error() }}</p>
-        }
         <button class="pera-btn pera-btn--outline pera-btn--block pera-btn--salir" type="button" (click)="salir()" [disabled]="saliendo()">
           Cerrar sesión
         </button>

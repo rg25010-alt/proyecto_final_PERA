@@ -58,17 +58,15 @@ export class ServicioSeguimiento {
       this.servicioTutorias.listarSesiones()
     );
 
-    const datos = await firstValueFrom(
-      this.graph.post<DatosEstudiantes>(`
-        query {
-          estudiantes {
-            carnet
-            nombres
-            apellidos
-          }
-        }
-      `)
-    );
+    const tutorados = await this.servicioTutorias.misEstudiantesTutorados();
+
+    const datos: DatosEstudiantes = {
+      estudiantes: tutorados.estudiantes.map(e => ({
+        carnet: e.carnet,
+        nombres: e.nombres,
+        apellidos: e.apellidos,
+      })),
+    };
 
     const tutorias: TutoriaSeguimiento[] = [];
 

@@ -2,7 +2,12 @@
   <header class="pera-page-header">
     <div>
       <p class="pera-eyebrow">PERA · Expedientes</p>
-      <h1 class="pera-page-title">Listado de estudiantes</h1>
+      <h1 class="pera-page-title">
+        {{ esDocente() ? 'Mis estudiantes tutorados' : 'Listado de estudiantes' }}
+      </h1>
+      @if (esDocente()) {
+        <p class="pera-muted">Solo se muestran los estudiantes asignados a tu tutoría.</p>
+      }
     </div>
   </header>
 
@@ -27,6 +32,12 @@
         </label>
         <button class="pera-btn pera-btn--secondary" type="button" (click)="limpiar()">Limpiar filtros</button>
       </div>
+      @if (catalogo.cargando()) {
+        <p role="status" class="pera-alert">Cargando estudiantes…</p>
+      }
+      @if (catalogo.error()) {
+        <p role="alert" class="pera-alert pera-alert--danger">{{ catalogo.error() }}</p>
+      }
       <p role="status" class="pera-muted">{{ resultados().length }} {{ resultados().length === 1 ? 'estudiante' : 'estudiantes' }}</p>
 
       @if (resultados().length) {
@@ -54,7 +65,7 @@
         </div>
       } @else {
         <div class="pera-empty">
-          <p class="pera-empty__title">{{ catalogo.estudiantes().length ? 'Ningún estudiante coincide con los filtros' : 'Sin expedientes disponibles' }}</p>
+          <p class="pera-empty__title">{{ catalogo.estudiantes().length ? 'Ningún estudiante coincide con los filtros' : (esDocente() ? 'Todavía no tenés estudiantes asignados' : 'Sin expedientes disponibles') }}</p>
           @if (catalogo.estudiantes().length) { <p class="pera-empty__text">Probá con otro carné o limpiá los filtros.</p> }
         </div>
       }

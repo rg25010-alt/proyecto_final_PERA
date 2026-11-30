@@ -18,6 +18,9 @@ export class Estudiantes implements OnInit {
     return rol === 'AdministracionAcademica' || rol === 'CoordinacionPERA' ||
       rol === 'Jefatura' || rol === 'DocenteTutor';
   });
+  readonly esDocente = computed(() =>
+    this.acceso.perfil()?.rol === 'DocenteTutor'
+  );
   readonly carnet = signal('');
   readonly carrera = signal('');
   readonly estado = signal('');

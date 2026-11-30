@@ -75,6 +75,31 @@ public sealed class EstudiantesQueries
             .SingleOrDefaultAsync(ct);
     }
 
+    [Authorize(Roles = [Roles.Docente])]
+    public async Task<List<EstudianteTutoradoResumen>> GetMisEstudiantesTutorados(
+        PeraDbContext db,
+        [Service] UsuarioActual usuarioActual,
+        CancellationToken ct)
+    {
+        var perfil = await usuarioActual.ObtenerAsync(ct);
+        var idDocente = await AyudantesGraphQL.DocenteIdAsync(db, perfil, ct);
+
+        return await db.AsignacionDocentes
+            .AsNoTracking()
+            .Where(ad => ad.Activo && ad.IdDocente == idDocente)
+            .OrderBy(ad => ad.IdAsignacionNavigation.CarnetEstudiante)
+            .ThenBy(ad => ad.AreaRefuerzo)
+            .Select(ad => new EstudianteTutoradoResumen(
+                ad.IdAsignacion,
+                ad.IdAsignacionNavigation.CarnetEstudiante,
+                ad.IdAsignacionNavigation.CarnetEstudianteNavigation.IdUsuarioNavigation.Nombres,
+                ad.IdAsignacionNavigation.CarnetEstudianteNavigation.IdUsuarioNavigation.Apellidos,
+                ad.IdAsignacionNavigation.CarnetEstudianteNavigation.IdCarreraNavigation.NombreCarrera,
+                ad.IdAsignacionNavigation.EstadoPera,
+                ad.AreaRefuerzo))
+            .ToListAsync(ct);
+    }
+
     [Authorize(Roles = [
         Roles.Administracion, Roles.Coordinacion, Roles.Jefatura, Roles.Docente, Roles.Estudiante
     ])]

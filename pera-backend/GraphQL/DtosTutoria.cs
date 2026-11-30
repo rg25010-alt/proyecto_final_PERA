@@ -18,6 +18,12 @@ public sealed record TutorAsignadoResumen(
     long IdAsignacion, long IdDocente, string Nombres, string Apellidos,
     string Departamento, string AreaRefuerzo, bool Activo, DateOnly FechaAsignacion);
 
+// Vista acotada para DOCENTE: solo sus asignaciones, sin exponer el catálogo
+// general de estudiantes.
+public sealed record EstudianteTutoradoResumen(
+    long IdAsignacion, string CarnetEstudiante, string Nombres, string Apellidos,
+    string NombreCarrera, string EstadoPera, string AreaRefuerzo);
+
 public sealed record CerrarAsignacionInput(long IdAsignacion, decimal NotaFinal);
 
 public sealed record AsignacionCerrada(long IdAsignacion, decimal NotaFinal, string EstadoPera);

@@ -1,6 +1,19 @@
-# PeraFrontend
+# SIGTRA · PERA — frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Cliente Angular de SIGTRA · PERA. Generado con [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+
+## Desarrollo local
+
+Con el backend GraphQL escuchando en `http://127.0.0.1:5080`:
+
+```bash
+npm install
+npm start
+```
+
+Abrir <http://localhost:4200>. `npm start` usa `proxy.conf.json` para redirigir `/graphql` al backend local. En Docker no se usa este proxy: nginx (`nginx.conf`) redirige `/graphql` al servicio `pera-backend:8080`.
+
+La configuración de arranque, puertos y usuarios de demostración está en el [README raíz](../README.md).
 
 ## Development server
 

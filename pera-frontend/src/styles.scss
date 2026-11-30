@@ -336,6 +336,7 @@ img { height: auto; }
 .pera-alert--success { border-color: #a5dfb4; border-left-color: var(--pera-success); background: var(--pera-success-bg); color: #14532d; }
 .pera-alert--warning { border-color: #efcd86; border-left-color: var(--pera-warning); background: var(--pera-warning-bg); color: #713f12; }
 .pera-alert--danger { border-color: #f5b3ad; border-left-color: var(--pera-danger); background: var(--pera-danger-bg); color: #8d231c; }
+.pera-alert--topbar { max-width: 260px; padding: 6px 10px; font-size: .75rem; }
 .pera-alert__title { display: block; margin-bottom: 3px; font-weight: 800; }
 .pera-status-dot { display: inline-block; width: 9px; height: 9px; background: #8795a6; border-radius: 50%; vertical-align: middle; }
 .pera-status-dot--success { background: #229c55; }

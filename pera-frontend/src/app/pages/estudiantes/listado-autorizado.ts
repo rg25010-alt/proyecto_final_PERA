@@ -11,4 +11,6 @@ export interface EstudianteListado {
 
 export abstract class ListadoAutorizado {
   abstract readonly estudiantes: Signal<readonly EstudianteListado[]>;
+  abstract readonly cargando: Signal<boolean>;
+  abstract readonly error: Signal<string>;
 }
