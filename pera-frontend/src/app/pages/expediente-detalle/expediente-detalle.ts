@@ -1,7 +1,7 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Acceso } from '../login/acceso';
 import { ConsultaDetalle, DetalleExpediente } from './consulta-detalle';
@@ -12,7 +12,7 @@ type Vista =
 
 @Component({
   selector: 'app-expediente-detalle',
-  imports: [AsyncPipe, DatePipe, RouterLink],
+  imports: [AsyncPipe, DatePipe],
   templateUrl: './expediente-detalle.html',
   styleUrl: './expediente-detalle.scss',
 })

@@ -47,6 +47,15 @@
   --pera-shadow-lg: 0 18px 48px rgb(15 35 62 / 12%);
   --pera-focus: 0 0 0 3px rgb(64 145 208 / 26%);
 
+  --pera-glass-bg: rgb(255 255 255 / 62%);
+  --pera-glass-border: rgb(255 255 255 / 68%);
+  --pera-glass-blur: blur(14px) saturate(135%);
+  --pera-glass-shadow: 0 12px 32px rgb(15 35 62 / 12%), inset 0 1px 0 rgb(255 255 255 / 75%);
+  --pera-glass-btn-bg: rgb(15 76 129 / 88%);
+  --pera-glass-btn-border: rgb(255 255 255 / 26%);
+  --pera-glass-btn-blur: blur(10px) saturate(130%);
+  --pera-glass-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 8px 20px rgb(15 35 62 / 14%);
+
   --pera-topbar-height: 68px;
   --pera-sidebar-width: 250px;
   --pera-content-width: 1240px;
@@ -67,7 +76,12 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: var(--pera-bg);
+  background:
+    radial-gradient(circle at 12% 6%, rgb(186 221 250 / 75%) 0, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgb(218 204 249 / 65%) 0, transparent 38%),
+    radial-gradient(circle at 50% 100%, rgb(190 235 222 / 60%) 0, transparent 45%),
+    linear-gradient(180deg, #f8fbff 0%, var(--pera-bg) 55%, #edf4fb 100%);
+  background-attachment: fixed;
   color: var(--pera-text);
   font: 400 var(--pera-text-base)/1.55 var(--pera-font);
   -webkit-font-smoothing: antialiased;
@@ -75,8 +89,8 @@ body {
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-a { color: var(--pera-primary); text-underline-offset: 3px; }
-a:hover { color: var(--pera-secondary); }
+a { color: var(--pera-primary); text-decoration: none; text-underline-offset: 3px; }
+a:hover { color: var(--pera-secondary); text-decoration: none; }
 img, svg { max-width: 100%; }
 img { height: auto; }
 :focus-visible { outline: 3px solid #73b7ed; outline-offset: 2px; }
@@ -123,39 +137,32 @@ img { height: auto; }
 .pera-topbar {
   position: sticky; top: 0; z-index: 100;
   min-height: var(--pera-topbar-height);
-  background: linear-gradient(110deg, var(--pera-primary-dark), var(--pera-primary) 65%, #165f99);
+  background: linear-gradient(110deg, rgb(10 53 91 / 90%), rgb(15 76 129 / 88%) 65%, rgb(22 95 153 / 86%));
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
   color: var(--pera-white);
-  box-shadow: 0 3px 15px rgb(13 47 80 / 14%);
+  box-shadow: 0 3px 15px rgb(13 47 80 / 14%), inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 .pera-topbar__inner {
   width: min(100% - 40px, 1440px); min-height: var(--pera-topbar-height);
   margin-inline: auto; display: flex; align-items: center; gap: 28px;
 }
-.pera-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--pera-white); text-decoration: none; white-space: nowrap; }
+.pera-brand { display: inline-flex; align-items: center; color: var(--pera-white); text-decoration: none; white-space: nowrap; }
 .pera-brand:hover { color: var(--pera-white); }
-.pera-brand__mark {
-  display: grid; place-items: center; width: 42px; height: 42px;
-  border: 1px solid rgb(255 255 255 / 25%); border-radius: 12px;
-  background: rgb(255 255 255 / 13%); font-weight: 800;
-}
 .pera-brand__name { display: block; font-size: 1.1rem; line-height: 1.1; font-weight: 800; }
 .pera-brand__subtitle { display: block; margin-top: 3px; font-size: 0.69rem; opacity: .85; line-height: 1.2; }
-.pera-topbar__nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.pera-topbar__nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.pera-topbar__nav::-webkit-scrollbar { display: none; }
 .pera-topbar__link {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  padding: 9px 13px; border-radius: 8px; color: rgb(255 255 255 / 88%);
-  font-size: var(--pera-text-sm); text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  padding: 8px 11px; border-radius: 8px; color: rgb(255 255 255 / 88%);
+  font-size: .82rem; text-decoration: none; white-space: nowrap;
   transition: background .18s, color .18s;
 }
 .pera-topbar__link:hover, .pera-topbar__link--active, .pera-topbar__link[aria-current='page'] {
   color: var(--pera-white); background: rgb(255 255 255 / 17%);
 }
-/* menu de móvil */
-.pera-mobile-toggle { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; color: white; background: rgb(255 255 255 / 10%); border: 1px solid rgb(255 255 255 / 22%); border-radius: 10px; }
-.pera-mobile-nav { display: none; padding: 8px 14px 14px; border-top: 1px solid rgb(255 255 255 / 12%); }
-.pera-mobile-nav--open { display: none; }
-.pera-mobile-nav__link { display: block; padding: 11px 14px; color: white; text-decoration: none; border-radius: 8px; font-size: var(--pera-text-sm); }
-.pera-mobile-nav__link:hover, .pera-mobile-nav__link[aria-current='page'] { background: rgb(255 255 255 / 15%); color: white; }
 .pera-topbar__actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .pera-icon-button {
   display: inline-grid; place-items: center; position: relative;
@@ -195,7 +202,7 @@ img { height: auto; }
 .pera-dropdown__divider { height: 1px; background: var(--pera-border); margin: 6px 0; }
 
 /*  layout opcional con barra lateral*/
-.pera-app-layout { display: grid; grid-template-columns: var(--pera-sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--pera-topbar-height)); }
+.pera-app-layout { min-height: calc(100vh - var(--pera-topbar-height)); }
 .pera-sidebar { background: white; border-right: 1px solid var(--pera-border); padding: 24px 14px; }
 .pera-sidebar__label { padding: 3px 12px 9px; color: var(--pera-text-muted); font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .pera-sidebar__link {
@@ -241,19 +248,24 @@ img { height: auto; }
   transition: background .18s, border-color .18s, transform .18s, box-shadow .18s;
 }
 .pera-btn:hover { background: var(--pera-primary-hover); color: white; }
-.pera-btn:active { transform: translateY(1px); }
-.pera-btn:focus-visible { box-shadow: var(--pera-focus); }
-.pera-btn:disabled, .pera-btn[aria-disabled='true'] { opacity: .55; pointer-events: none; }
+.pera-btn:active { transform: translateY(1px) scale(.97); background: #0a3f6c; }
+.pera-btn:focus-visible { box-shadow: var(--pera-focus); outline: 3px solid #73b7ed; outline-offset: 2px; }
+.pera-btn:disabled, .pera-btn[aria-disabled='true'] { opacity: .55; pointer-events: none; transform: none; box-shadow: none; }
 .pera-btn--secondary { color: var(--pera-primary); background: var(--pera-primary-soft); border-color: var(--pera-primary-border); }
 .pera-btn--secondary:hover { color: var(--pera-primary-dark); background: #dbeaf7; }
+.pera-btn--secondary:active { color: var(--pera-primary-dark); background: #c9dff1; }
 .pera-btn--outline { color: var(--pera-primary); background: white; border-color: var(--pera-primary-border); }
 .pera-btn--outline:hover { color: var(--pera-primary-dark); background: var(--pera-primary-soft); }
+.pera-btn--outline:active { color: var(--pera-primary-dark); background: #d6e8f6; }
 .pera-btn--ghost { color: var(--pera-primary); background: transparent; }
 .pera-btn--ghost:hover { color: var(--pera-primary-dark); background: var(--pera-primary-soft); }
+.pera-btn--ghost:active { color: var(--pera-primary-dark); background: #d6e8f6; }
 .pera-btn--danger { color: white; background: var(--pera-danger); }
 .pera-btn--danger:hover { color: white; background: #8e1b13; }
+.pera-btn--danger:active { color: white; background: #74140e; }
 .pera-btn--success { color: white; background: var(--pera-success); }
 .pera-btn--success:hover { color: white; background: #11512a; }
+.pera-btn--success:active { color: white; background: #0d4022; }
 .pera-btn--sm { min-height: 34px; padding: 7px 12px; font-size: var(--pera-text-xs); }
 .pera-btn--lg { min-height: 48px; padding: 12px 22px; font-size: var(--pera-text-base); }
 .pera-btn--block { width: 100%; }
@@ -273,9 +285,11 @@ img { height: auto; }
 }
 .pera-input::placeholder, .pera-textarea::placeholder { color: #8291a4; }
 .pera-input:hover, .pera-select:hover, .pera-textarea:hover { border-color: #8caac6; }
+.pera-input:active, .pera-select:active, .pera-textarea:active { border-color: var(--pera-secondary); }
 .pera-input:focus, .pera-select:focus, .pera-textarea:focus {
   outline: none; border-color: var(--pera-secondary); box-shadow: var(--pera-focus);
 }
+.pera-input:focus-visible, .pera-select:focus-visible, .pera-textarea:focus-visible { outline: 3px solid #73b7ed; outline-offset: 1px; }
 .pera-input:disabled, .pera-select:disabled, .pera-textarea:disabled {
   background: #f0f3f7; color: #718096; cursor: not-allowed;
 }
@@ -365,11 +379,54 @@ img { height: auto; }
 @keyframes pera-shimmer { to { background-position-x: -220%; } }
 
 /* Inicio sesion*/
-.pera-auth-page { display: grid; place-items: center; min-height: 100vh; padding: 28px 16px; background: radial-gradient(circle at 85% 10%, #e5f2fc 0, transparent 35%), var(--pera-bg); }
+.pera-auth-page { display: grid; place-items: center; min-height: 100vh; padding: 28px 16px; background: transparent; }
 .pera-auth-card { width: min(100%, 440px); padding: clamp(26px, 4vw, 40px); background: white; border: 1px solid var(--pera-border); border-radius: var(--pera-radius-xl); box-shadow: var(--pera-shadow-lg); }
 .pera-auth-logo { display: flex; justify-content: center; margin-bottom: 18px; }
 .pera-auth-title { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; text-align: center; font-weight: 800; }
 .pera-auth-description { margin: 0 0 24px; text-align: center; color: var(--pera-text-muted); font-size: var(--pera-text-sm); }
+
+/* Superficies con efecto glass reutilizable */
+.pera-card,
+.pera-stat,
+.pera-table-wrap,
+.pera-calendar,
+.pera-modal,
+.pera-toast,
+.pera-auth-card {
+  border-color: var(--pera-glass-border);
+  background: var(--pera-glass-bg);
+  backdrop-filter: var(--pera-glass-blur);
+  -webkit-backdrop-filter: var(--pera-glass-blur);
+  box-shadow: var(--pera-glass-shadow);
+}
+.pera-modal, .pera-toast, .pera-auth-card { background: rgb(255 255 255 / 78%); }
+.pera-card--flat { box-shadow: none; }
+
+/* Botones con el mismo acabado translúcido */
+.pera-btn {
+  border-color: var(--pera-glass-btn-border);
+  background: var(--pera-glass-btn-bg);
+  backdrop-filter: var(--pera-glass-btn-blur);
+  -webkit-backdrop-filter: var(--pera-glass-btn-blur);
+  box-shadow: var(--pera-glass-btn-shadow);
+}
+.pera-btn:hover { background: rgb(12 65 111 / 92%); border-color: rgb(255 255 255 / 34%); }
+.pera-btn:active { background: rgb(10 63 108 / 95%); }
+.pera-btn--secondary { color: var(--pera-primary-dark); background: rgb(234 243 251 / 72%); border-color: rgb(190 215 237 / 85%); }
+.pera-btn--secondary:hover { background: rgb(219 234 247 / 85%); }
+.pera-btn--secondary:active { background: rgb(201 223 241 / 90%); }
+.pera-btn--outline { background: rgb(255 255 255 / 58%); border-color: rgb(190 215 237 / 85%); }
+.pera-btn--outline:hover { background: rgb(234 243 251 / 80%); }
+.pera-btn--outline:active { background: rgb(214 232 246 / 88%); }
+.pera-btn--ghost { background: rgb(255 255 255 / 32%); border-color: rgb(255 255 255 / 45%); }
+.pera-btn--ghost:hover { background: rgb(234 243 251 / 70%); }
+.pera-btn--ghost:active { background: rgb(214 232 246 / 80%); }
+.pera-btn--danger { background: rgb(180 35 24 / 88%); }
+.pera-btn--danger:hover { background: rgb(142 27 19 / 92%); }
+.pera-btn--danger:active { background: rgb(116 20 14 / 95%); }
+.pera-btn--success { background: rgb(22 101 52 / 88%); }
+.pera-btn--success:hover { background: rgb(17 81 42 / 92%); }
+.pera-btn--success:active { background: rgb(13 64 34 / 95%); }
 
 /* Adaptacion a tablet y celular */
 @media (max-width: 1100px) {
@@ -380,14 +437,6 @@ img { height: auto; }
 }
 @media (max-width: 900px) {
   .pera-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pera-app-layout { grid-template-columns: 1fr; }
-  .pera-sidebar { border-right: 0; border-bottom: 1px solid var(--pera-border); padding: 10px 16px; }
-  .pera-sidebar__label { display: none; }
-  .pera-sidebar__nav { display: flex; overflow-x: auto; gap: 8px; }
-  .pera-sidebar__link { white-space: nowrap; margin: 0; }
-  .pera-topbar__nav { display: none; }
-  .pera-mobile-toggle { display: inline-flex; }
-  .pera-mobile-nav--open { display: block; }
 }
 @media (max-width: 640px) {
   :root { --pera-topbar-height: 60px; }

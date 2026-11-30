@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Carrera, Expediente } from '../../models/expediente';
 import { ServicioExpedientes } from '../../services/expedientes';
@@ -7,7 +7,7 @@ import { Acceso } from '../login/acceso';
 
 @Component({
   selector: 'app-expediente-formulario',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './expediente-formulario.html',
   styleUrl: './expediente-formulario.scss',
 })

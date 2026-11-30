@@ -32,20 +32,20 @@ export const routes: Routes = [
   {
     path: 'login',
     component: Login,
-    title: 'Inicio de sesión | PERA'
+    title: 'Inicio de sesión | SIGTRA'
   },
 
   {
     path: 'inicio',
     component: Inicio,
-    title: 'Inicio | PERA',
+    title: 'Inicio | SIGTRA',
     canActivate: [authGuard]
   },
 
   {
     path: 'expedientes',
     component: PaginaExpedientes,
-    title: 'Expedientes estudiantiles | PERA',
+    title: 'Expedientes estudiantiles | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['AdministracionAcademica']
@@ -55,7 +55,7 @@ export const routes: Routes = [
   {
     path: 'estudiantes',
     component: Estudiantes,
-    title: 'Estudiantes | PERA',
+    title: 'Estudiantes | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: [
@@ -70,7 +70,7 @@ export const routes: Routes = [
   {
     path: 'expediente-formulario',
     component: ExpedienteFormulario,
-    title: 'Registrar expediente | PERA',
+    title: 'Registrar expediente | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['AdministracionAcademica']
@@ -80,7 +80,7 @@ export const routes: Routes = [
   {
     path: 'expediente-detalle/:carnet',
     component: ExpedienteDetalle,
-    title: 'Detalle de expediente | PERA',
+    title: 'Detalle de expediente | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: [
@@ -95,7 +95,7 @@ export const routes: Routes = [
   {
     path: 'asignacion-tutores',
     component: AsignacionTutores,
-    title: 'Asignación de tutores | PERA',
+    title: 'Asignación de tutores | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['CoordinacionPERA']
@@ -105,7 +105,7 @@ export const routes: Routes = [
   {
     path: 'calendario',
     component: Calendario,
-    title: 'Calendario | PERA',
+    title: 'Calendario | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['DocenteTutor', 'Estudiante']
@@ -115,7 +115,7 @@ export const routes: Routes = [
   {
     path: 'sesion-formulario',
     component: SesionFormulario,
-    title: 'Programar sesión | PERA',
+    title: 'Programar sesión | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['DocenteTutor']
@@ -125,7 +125,7 @@ export const routes: Routes = [
   {
     path: 'seguimiento',
     component: Seguimiento,
-    title: 'Seguimiento de tutorías | PERA',
+    title: 'Seguimiento de tutorías | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['DocenteTutor']
@@ -135,14 +135,14 @@ export const routes: Routes = [
   {
     path: 'notificaciones',
     component: Notificaciones,
-    title: 'Notificaciones | PERA',
+    title: 'Notificaciones | SIGTRA',
     canActivate: [authGuard]
   },
 
   {
     path: 'docentes',
     component: Docentes,
-    title: 'Docentes | PERA',
+    title: 'Docentes | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['Jefatura']
@@ -152,7 +152,7 @@ export const routes: Routes = [
   {
     path: 'mi-pera',
     component: MiPera,
-    title: 'Mi PERA | PERA',
+    title: 'Mi PERA | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['Estudiante']
@@ -162,7 +162,7 @@ export const routes: Routes = [
   {
     path: 'reportes',
     component: Reportes,
-    title: 'Reportes | PERA',
+    title: 'Reportes | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['Jefatura']
@@ -172,7 +172,7 @@ export const routes: Routes = [
   {
     path: 'habilitacion-egreso',
     component: HabilitacionEgreso,
-    title: 'Habilitación de egreso | PERA',
+    title: 'Habilitación de egreso | SIGTRA',
     canActivate: [authGuard, rolGuard],
     data: {
       roles: ['AdministracionAcademica', 'Jefatura']

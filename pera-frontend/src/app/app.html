@@ -1,11 +1,104 @@
 <header class="pera-topbar">
   <div class="pera-container pera-topbar__inner">
-    <div class="pera-brand">
-      <span>
-        <strong class="pera-brand__name">PERA</strong>
-        <span class="pera-brand__subtitle">Programa Especial de Refuerzo Académico</span>
-      </span>
+    <div class="pera-topbar__start">
+      @if (perfil()) {
+        <button
+          class="pera-icon-button pera-nav-toggle"
+          type="button"
+          aria-label="Abrir menú de navegación"
+          aria-controls="pera-sidebar"
+          [attr.aria-expanded]="menuAbierto()"
+          (click)="alternarMenu()"
+        >
+          <svg class="pera-nav-toggle__glifo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            @if (menuAbierto()) {
+              <path d="M6 6l12 12M18 6L6 18" />
+            } @else {
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            }
+          </svg>
+        </button>
+      }
+
+      <a
+        class="pera-brand"
+        [routerLink]="destinoMarca()"
+        [attr.aria-label]="perfil() ? 'Ir al inicio de SIGTRA' : 'Ir al inicio de sesión de SIGTRA'"
+      >
+        <span>
+          <strong class="pera-brand__name">SIGTRA</strong>
+          <span class="pera-brand__subtitle">PERA · FMO-UES</span>
+        </span>
+      </a>
     </div>
+
+    @if (perfil()) {
+      <nav class="pera-topbar__nav" aria-label="Módulos de SIGTRA">
+        @for (enlace of enlaces(); track enlace.ruta) {
+          <a
+            class="pera-topbar__link"
+            [routerLink]="['/', enlace.ruta]"
+            routerLinkActive="pera-topbar__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="cerrarMenu()"
+          >{{ enlace.titulo }}</a>
+        }
+      </nav>
+
+      <div class="pera-topbar__actions">
+        @if (mostrarVolver()) {
+          <a class="pera-btn pera-btn--topbar" [routerLink]="destinoVolver()">← {{ etiquetaVolver() }}</a>
+        }
+        <button class="pera-btn pera-btn--topbar pera-btn--salir" type="button" (click)="salir()" [disabled]="saliendo()">
+          Cerrar sesión
+        </button>
+      </div>
+    }
   </div>
 </header>
-<router-outlet />
+
+@if (perfil()) {
+  <div
+    class="pera-sidebar-backdrop"
+    [class.pera-sidebar-backdrop--visible]="menuAbierto()"
+    aria-hidden="true"
+    (click)="cerrarMenu()"
+  ></div>
+}
+
+<div class="pera-app-layout" [class.pera-app-layout--publico]="!perfil()">
+  @if (perfil(); as perfilActual) {
+    <aside id="pera-sidebar" class="pera-sidebar" [class.pera-sidebar--abierto]="menuAbierto()" aria-label="Menú de navegación">
+      <nav class="pera-sidebar__nav" aria-label="Módulos de SIGTRA">
+        <p class="pera-sidebar__label">SIGTRA · {{ vistas[perfilActual.rol].titulo }}</p>
+
+        @for (enlace of enlaces(); track enlace.ruta) {
+          <a
+            class="pera-sidebar__link"
+            [routerLink]="['/', enlace.ruta]"
+            routerLinkActive="pera-sidebar__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="cerrarMenu()"
+          >{{ enlace.titulo }}</a>
+        }
+      </nav>
+
+      <div class="pera-sidebar__footer">
+        <p class="pera-sidebar__usuario">
+          <strong>{{ perfilActual.nombre }}</strong>
+          <span>{{ vistas[perfilActual.rol].titulo }}</span>
+        </p>
+        @if (error()) {
+          <p role="alert" class="pera-alert pera-alert--danger">{{ error() }}</p>
+        }
+        <button class="pera-btn pera-btn--outline pera-btn--block pera-btn--salir" type="button" (click)="salir()" [disabled]="saliendo()">
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+  }
+
+  <main class="pera-main">
+    <router-outlet />
+  </main>
+</div>

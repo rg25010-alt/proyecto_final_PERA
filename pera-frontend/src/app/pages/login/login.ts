@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Acceso } from './acceso';
 
@@ -12,6 +12,12 @@ export class Login {
   private readonly router = inject(Router);
   readonly error = signal('');
   readonly enviando = signal(false);
+  readonly verClave = signal(false);
+  readonly tipoClave = computed(() => (this.verClave() ? 'text' : 'password'));
+
+  alternarClave() {
+    this.verClave.update(visible => !visible);
+  }
 
   async ingresar(evento: Event, correo: HTMLInputElement, clave: HTMLInputElement) {
     evento.preventDefault();

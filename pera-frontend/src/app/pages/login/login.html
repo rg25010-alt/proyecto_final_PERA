@@ -1,9 +1,9 @@
 <main class="pera-container pera-page acceso">
   <section class="pera-card" aria-labelledby="titulo-login">
     <header>
-      <p class="pera-eyebrow">Universidad de El Salvador · PERA</p>
-      <h1 id="titulo-login" class="pera-page-title">Inicio de sesión</h1>
-      <p class="pera-page-subtitle">Programa Especial de Refuerzo Académico</p>
+      <p class="pera-eyebrow">Universidad de El Salvador · FMO-UES</p>
+      <h1 id="titulo-login" class="pera-page-title">SIGTRA</h1>
+      <p class="pera-page-subtitle">PERA · Inicio de sesión</p>
     </header>
     <form class="pera-form" (submit)="ingresar($event, correo, clave)">
       <label class="pera-field">
@@ -12,7 +12,34 @@
       </label>
       <label class="pera-field">
         <span class="pera-label">Contraseña</span>
-        <input #clave class="pera-input" name="clave" type="password" autocomplete="current-password" required>
+        <span class="pera-password">
+          <input
+            #clave
+            class="pera-input pera-input--password"
+            name="clave"
+            [type]="tipoClave()"
+            autocomplete="current-password"
+            required
+          >
+          <button
+            class="pera-password__toggle"
+            type="button"
+            [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="verClave()"
+            (click)="alternarClave()"
+          >
+            @if (verClave()) {
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c5 0 9 4.5 10 7-1 2.4-5 7-10 7a10 10 0 0 1-4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                <circle cx="12" cy="12" r="2.6" />
+              </svg>
+            }
+          </button>
+        </span>
       </label>
       @if (error()) {
         <p role="alert" class="pera-alert pera-alert--danger">{{ error() }}</p>

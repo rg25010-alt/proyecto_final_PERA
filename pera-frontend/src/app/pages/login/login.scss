@@ -1,8 +1,12 @@
-.acceso {
-  max-width: 30rem;
-  margin-block-start: clamp(1rem, 8vh, 5rem);
+.acceso { max-width: 30rem; margin-block-start: clamp(1rem, 8vh, 5rem); }
+.acceso header { margin-block-end: 1.5rem; }
+.pera-password { position: relative; display: block; }
+.pera-input--password { padding-right: 48px; }
+.pera-password__toggle {
+  position: absolute; top: 50%; right: 5px; display: grid; place-items: center;
+  width: 36px; height: 36px; padding: 0; transform: translateY(-50%);
+  color: var(--pera-text-muted); background: transparent; border: 0; border-radius: 8px;
+  transition: background .16s, color .16s, transform .16s;
 }
-
-.acceso header {
-  margin-block-end: 1.5rem;
-}
+.pera-password__toggle:hover { color: var(--pera-primary); background: var(--pera-primary-soft); }
+.pera-password__toggle:active { color: var(--pera-primary-dark); background: #d6e8f6; transform: translateY(-50%) scale(.94); }
