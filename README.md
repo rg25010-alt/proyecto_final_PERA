@@ -77,23 +77,14 @@ npm start
 
 `npm start` usa `proxy.conf.json` y envía `/graphql` a `http://127.0.0.1:5080`. Ver [README del frontend](pera-frontend/README.md) para build y tests.
 
-## 4. Pruebas y evidencia
+## 4. Pruebas y verificación
 
-- [Colección Postman de Prueba 2](docs/postman/README.md): reglas negativas y de estrés lógico (requiere una BD sembrada para esos casos; **no** la demo final).
-
-La evidencia de planes de ejecución y las notas de consolidación se dejaron
-fuera del repositorio, en `/home/carlos/Escritorio/`, para no incorporarlas al
-historial de Git:
-
-- `PERA_05_explain_defensa.sql` y `PERA_evidencia-explain.txt`.
-- `PERA_evidencia-explain.md`: resumen de los planes.
-- `PERA_notas-defensa.md`: diferencias entre Prueba 2 y la implementación final.
-- `PERA_auditoria-frontend.md`: estados `loading`/`error`, responsividad y verificaciones.
+Se incluyen las pruebas de validación de reglas, roles y casos límite en la colección de Postman (`docs/postman/`), y un script SQL (`database/05_explain_defensa.sql`) para revisar planes de ejecución (`EXPLAIN`) sobre consultas clave de la base de datos.
 
 ## 5. Estructura
 
 ```
-database/        01 esquema, 02 seeds, 03 reglas (funciones/triggers), 04 demo
+database/        01 esquema, 02 seeds, 03 reglas (funciones/triggers), 04 demo, 05 EXPLAIN
 infra/           docker-compose.yml
 pera-backend/    API GraphQL por dominios, seguridad y worker de correo
 pera-frontend/   Angular: páginas, servicios de dominio, guards y estilos
