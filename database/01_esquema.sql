@@ -1,28 +1,3 @@
--- ============================================================================
--- PERA | 01_esquema.sql | PostgreSQL 17
--- Universidad de El Salvador - Facultad Multidisciplinaria Oriental
--- Etapa 1: 22 tablas, PK, FK, UNIQUE, CHECK e indices.
--- Basado en Documento Final Proyecto PERA (Google Docs) y Avance 1 BD2.
--- ADAPTACIONES EXPLICITAS al modelo previo:
---   * Un expediente/intento PERA puede tener muchos tutores (asignacion_docentes).
---   * Una sesion puede tener varios tutores (sesion_docentes) y estudiantes
---     (participantes_sesion), evitando duplicar el expediente.
---   * Cada estudiante del sistema tiene cuenta propia: id_usuario NOT NULL.
---   * Se elimina nombre_completo de estudiantes (3FN: vive en usuarios).
---   * Se agrega Coordinacion como rol y se habilita la notificacion temprana.
---   * Se agregan habilitaciones_egreso y auditoria_eventos para RF-03/RNF-04.
---   * solicitudes_reprogramacion referencia a participantes_sesion para garantizar
---     integridad de pertenencia a la sesion.
---   * Se agrega refresh_tokens (tabla 22) para autenticacion JWT + Refresh Token
---     con rotacion y revocacion; el Access Token (JWT) es stateless.
---   * Borrador permite crear sesion + participantes en una transaccion y luego
---     publicarla como Programada.
--- IMPORTANTE: Las reglas ENTRE tablas (UV acumuladas, choques de horario,
--- calificacion final, emision de alertas, conteo de intentos_fallidos) van en
--- 02_reglas.sql.
--- No contiene DROP ni borra datos existentes. Ejecutar UNA SOLA VEZ
--- sobre una pera_db VACIA y con -v ON_ERROR_STOP=1.
--- ============================================================================
 
 BEGIN;
 SET LOCAL search_path TO public;
@@ -54,8 +29,7 @@ CREATE TABLE roles (
 );
 
 -- 04
--- id_departamento en usuarios aplica solo a roles administrativos (ej. JEFATURA).
--- Para docentes, el departamento autoritativo se registra en la tabla docentes.
+
 CREATE TABLE usuarios (
     id_usuario bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_rol smallint NOT NULL REFERENCES roles(id_rol) ON DELETE RESTRICT,
@@ -76,10 +50,10 @@ CREATE INDEX ix_usuarios_id_rol ON usuarios(id_rol);
 CREATE INDEX ix_usuarios_id_departamento ON usuarios(id_departamento);
 
 -- 05
--- correo_contacto es opcional para correo personal alterno al institucional (usuarios.correo).
--- intentos_fallidos es desnormalizacion controlada: mantener sincronizada solo por trigger en 02_reglas.sql.
+
 CREATE TABLE estudiantes (
-    carnet varchar(20) PRIMARY KEY,
+    CONSTRAINT ck_estudiantes_carnet_formato
+    CHECK (carnet ~ '^[A-Z]{2}[0-9]{5}$'),
     id_carrera integer NOT NULL REFERENCES carreras(id_carrera) ON DELETE RESTRICT,
     id_usuario bigint NOT NULL UNIQUE REFERENCES usuarios(id_usuario) ON DELETE RESTRICT,
     correo_contacto varchar(160),
@@ -110,8 +84,7 @@ CREATE TABLE docentes (
 CREATE INDEX ix_docentes_id_departamento ON docentes(id_departamento);
 
 -- 07
--- Reglas vigentes de UV: NO se insertan rangos inventados.
--- Los limites CUM oficiales deben cargarse tras ser verificados con la UES.
+
 CREATE TABLE reglas_uv (
     id_regla integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cum_min numeric(4,2) NOT NULL,
@@ -154,7 +127,7 @@ CREATE INDEX ix_inscripciones_asignatura ON inscripciones(id_asignatura);
 CREATE INDEX ix_inscripciones_carnet_periodo ON inscripciones(carnet_estudiante,periodo_academico);
 
 -- 10
--- Representa UN proceso/intento PERA, independientemente de cuantos tutores haya.
+
 CREATE TABLE asignaciones_tutoria (
     id_asignacion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     carnet_estudiante varchar(20) NOT NULL REFERENCES estudiantes(carnet) ON DELETE RESTRICT,
@@ -171,8 +144,7 @@ CREATE TABLE asignaciones_tutoria (
     CONSTRAINT ck_asignacion_intento CHECK (numero_intento >= 1),
     CONSTRAINT ck_asignacion_nota CHECK (nota_final BETWEEN 0 AND 10),
     CONSTRAINT ck_asignacion_estado CHECK (estado_pera IN ('En Curso','Aprobado','Reprobado')),
-    -- Umbral 7.0 proveniente de Avance 1. RF-11 del documento vivo no
-    -- muestra numero legible: confirmar con docente antes de produccion.
+
     CONSTRAINT ck_asignacion_nota_estado CHECK (
        (nota_final IS NULL AND estado_pera = 'En Curso') OR
        (nota_final >= 7.00 AND estado_pera = 'Aprobado') OR
@@ -184,7 +156,7 @@ CREATE UNIQUE INDEX ux_asignacion_un_proceso_en_curso ON asignaciones_tutoria(ca
 CREATE INDEX ix_asignaciones_asignador ON asignaciones_tutoria(id_usuario_asignador);
 
 -- 11
--- Adaptacion al RF-05: 1 asignacion -> N tutores, cada tutor con su area.
+
 CREATE TABLE asignacion_docentes (
     id_asignacion bigint NOT NULL REFERENCES asignaciones_tutoria(id_asignacion) ON DELETE RESTRICT,
     id_docente bigint NOT NULL REFERENCES docentes(id_docente) ON DELETE RESTRICT,
@@ -197,8 +169,7 @@ CREATE TABLE asignacion_docentes (
 CREATE INDEX ix_asignacion_docentes_docente ON asignacion_docentes(id_docente);
 
 -- 12
--- Se admite Borrador para montar en una sola transaccion la sesion y sus
--- docentes/participantes. Solo Programada/Reprogramada aparece en agendas.
+
 CREATE TABLE sesiones_tutoria (
     id_sesion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_docente_creador bigint NOT NULL REFERENCES docentes(id_docente) ON DELETE RESTRICT,
@@ -222,7 +193,7 @@ CREATE INDEX ix_sesiones_fechas ON sesiones_tutoria(fecha_inicio,fecha_fin);
 CREATE INDEX ix_sesiones_creador ON sesiones_tutoria(id_docente_creador);
 
 -- 13
--- Adaptacion al RF-05: una sesion puede incluir VARIOS tutores.
+
 CREATE TABLE sesion_docentes (
     id_sesion bigint NOT NULL REFERENCES sesiones_tutoria(id_sesion) ON DELETE RESTRICT,
     id_docente bigint NOT NULL REFERENCES docentes(id_docente) ON DELETE RESTRICT,
@@ -234,7 +205,7 @@ CREATE UNIQUE INDEX ux_sesion_un_responsable ON sesion_docentes(id_sesion)
     WHERE (es_responsable);
 
 -- 14
--- Una sesion tiene N participantes, cada uno corresponde a UN intento PERA.
+
 CREATE TABLE participantes_sesion (
     id_participacion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_sesion bigint NOT NULL REFERENCES sesiones_tutoria(id_sesion) ON DELETE RESTRICT,
@@ -274,7 +245,7 @@ CREATE INDEX ix_bitacoras_participacion_fecha ON bitacoras_avance(id_participaci
 CREATE INDEX ix_bitacoras_autor ON bitacoras_avance(id_docente_autor);
 
 -- 17
--- Se permiten notificaciones por sesiones Y alertas tempranas por estudiante.
+
 CREATE TABLE notificaciones (
     id_notificacion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_sesion bigint REFERENCES sesiones_tutoria(id_sesion) ON DELETE RESTRICT,
@@ -308,8 +279,7 @@ CREATE INDEX ix_notificaciones_sesion ON notificaciones(id_sesion);
 CREATE INDEX ix_notificaciones_estudiante ON notificaciones(carnet_estudiante);
 
 -- 18
--- Umbral parametrico para alertas de CUM de riesgo (RF-16).
--- No se coloca un numero inventado: hay que cargar el umbral oficial.
+
 CREATE TABLE parametros_pera (
     id_parametro integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     codigo varchar(40) NOT NULL UNIQUE,
@@ -321,7 +291,7 @@ CREATE TABLE parametros_pera (
 );
 
 -- 19
--- RF-03. Modulo opcional en frontend, persistencia prevista desde el inicio.
+
 CREATE TABLE habilitaciones_egreso (
     id_habilitacion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_asignacion bigint NOT NULL UNIQUE REFERENCES asignaciones_tutoria(id_asignacion) ON DELETE RESTRICT,
@@ -333,8 +303,7 @@ CREATE TABLE habilitaciones_egreso (
 CREATE INDEX ix_habilitaciones_jefatura ON habilitaciones_egreso(id_usuario_jefatura);
 
 -- 20
--- Solicitudes de reprogramacion iniciadas por estudiante (proceso opcional 3.3.4).
--- Referencia a participantes_sesion para asegurar que el estudiante pertenece a la sesion.
+
 CREATE TABLE solicitudes_reprogramacion (
     id_solicitud bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_participacion bigint NOT NULL REFERENCES participantes_sesion(id_participacion) ON DELETE RESTRICT,
@@ -359,7 +328,7 @@ CREATE UNIQUE INDEX ux_solicitud_pendiente ON solicitudes_reprogramacion(id_part
 CREATE INDEX ix_solicitud_estado ON solicitudes_reprogramacion(estado,solicitado_en);
 
 -- 21
--- RNF-04. Triggers auditan cambios; el backend debe pasar la identidad verificada de sesion.
+
 CREATE TABLE auditoria_eventos (
     id_evento bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_usuario_actor bigint REFERENCES usuarios(id_usuario) ON DELETE RESTRICT,
@@ -375,9 +344,7 @@ CREATE INDEX ix_auditoria_eventos_fecha ON auditoria_eventos(ocurrido_en);
 CREATE INDEX ix_auditoria_eventos_actor ON auditoria_eventos(id_usuario_actor);
 
 -- 22
--- Sesiones persistentes para autenticacion con Refresh Token (rotacion y revocacion).
--- El Access Token (JWT) es stateless y no se almacena en BD.
--- token_hash guarda SHA-256 en hexadecimal (64 chars), nunca el token en texto plano.
+
 CREATE TABLE refresh_tokens (
     id_refresh_token bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_usuario bigint NOT NULL REFERENCES usuarios(id_usuario) ON DELETE RESTRICT,

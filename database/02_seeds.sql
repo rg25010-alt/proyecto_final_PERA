@@ -1,7 +1,7 @@
 
 -- SISTEMA PERA
--- Datos iniciales
--- Fase 1: Roles del sistema
+
+
 
 INSERT INTO roles (codigo, nombre, descripcion)
 VALUES
@@ -251,8 +251,7 @@ LEFT JOIN departamentos d
     ON d.nombre = v.nombre_departamento
 ON CONFLICT DO NOTHING;
 
--- El usuario DOCENTE de prueba tambien debe existir en docentes para que
--- pueda programar sesiones y aparecer en el listado de tutores.
+
 INSERT INTO docentes (id_usuario, id_departamento, codigo_docente, activo)
 SELECT u.id_usuario, d.id_departamento, 'DOC-001', true
   FROM usuarios u
@@ -261,17 +260,16 @@ SELECT u.id_usuario, d.id_departamento, 'DOC-001', true
  WHERE u.correo = 'docente@pera.test'
 ON CONFLICT (id_usuario) DO NOTHING;
 
--- Umbral parametrico de CUM de riesgo; las reglas SQL y las alertas
--- tempranas lo leen en cada operacion.
+
 INSERT INTO parametros_pera (codigo, valor_numerico)
 VALUES ('UMBRAL_CUM_RIESGO', 7.00)
 ON CONFLICT (codigo) DO NOTHING;
 
 INSERT INTO reglas_uv (cum_min, cum_max, uv_max, vigente)
 VALUES
-    (0.00, 3.99, 8, true),
-    (4.00, 6.99, 12, true),
-    (7.00, 10.00, 16, true)
+    (6.00, 6.33, 16, true),
+    (6.34, 6.66, 12, true),
+    (6.67, 6.99, 8, true)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO asignaturas (codigo, nombre, unidades_valorativas)

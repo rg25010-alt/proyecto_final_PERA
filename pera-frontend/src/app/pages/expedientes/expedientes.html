@@ -7,8 +7,8 @@
       <h2 class="pera-section-title" id="titulo-alta">Registrar estudiante</h2>
       <form #alta class="pera-form" (submit)="registrar($event, alta)">
         <label class="pera-field">
-          <span class="pera-label">Carné</span>
-          <input class="pera-input" name="carnet" required maxlength="20" pattern="[A-Za-z0-9]+" placeholder="Ej. PR26001">
+          <span class="pera-label">Carnet</span>
+          <input class="pera-input" name="carnet" required maxlength="7" pattern="[A-Za-z]{2}[0-9]{5}" placeholder="Ej. PR26001">
         </label>
         <div class="pera-form-grid">
           <label class="pera-field">
