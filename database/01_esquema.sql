@@ -52,8 +52,7 @@ CREATE INDEX ix_usuarios_id_departamento ON usuarios(id_departamento);
 -- 05
 
 CREATE TABLE estudiantes (
-    CONSTRAINT ck_estudiantes_carnet_formato
-    CHECK (carnet ~ '^[A-Z]{2}[0-9]{5}$'),
+    carnet varchar(20) PRIMARY KEY,
     id_carrera integer NOT NULL REFERENCES carreras(id_carrera) ON DELETE RESTRICT,
     id_usuario bigint NOT NULL UNIQUE REFERENCES usuarios(id_usuario) ON DELETE RESTRICT,
     correo_contacto varchar(160),
@@ -61,6 +60,8 @@ CREATE TABLE estudiantes (
     intentos_fallidos smallint NOT NULL DEFAULT 0,
     registrado_en timestamptz NOT NULL DEFAULT now(),
     id_usuario_registra bigint NOT NULL REFERENCES usuarios(id_usuario) ON DELETE RESTRICT,
+    CONSTRAINT ck_estudiantes_carnet_formato
+    CHECK (carnet ~ '^[A-Z]{2}[0-9]{5}$'),
     CONSTRAINT ck_estudiante_carnet CHECK (btrim(carnet) <> ''),
     CONSTRAINT ck_estudiante_correo_contacto CHECK (
         correo_contacto IS NULL OR (position('@' IN correo_contacto) > 1 AND btrim(correo_contacto) = correo_contacto)
