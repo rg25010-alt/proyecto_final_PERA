@@ -1,0 +1,1167 @@
+{
+  "info": {
+    "_postman_id": "2b74fba1-6fa7-4686-80c6-46dceb09a272",
+    "name": "PERA - Prueba 2 (negativas y estrés lógico)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección PERA - Prueba 2 \"Haciendo todo mal\". Ejecutar contra http://127.0.0.1:5080/graphql con la BD aislada pera_prueba1.\nPaso 0: correr los 6 logins para llenar las variables de token.\nPaso previo para el caso 8: crear jefatura de otro departamento (no hay mutación para crear jefaturas):\n  docker exec pera-postgres psql -U pera_user -d pera_prueba1 -c \"INSERT INTO usuarios (id_rol,id_departamento,nombres,apellidos,correo,clave_hash,activo,creado_en) SELECT id_rol,2,'Jefatura','Medicina','jefatura.medicina@pera.test',clave_hash,true,now() FROM usuarios WHERE correo='jefatura@pera.test' AND NOT EXISTS (SELECT 1 FROM usuarios WHERE correo='jefatura.medicina@pera.test');\"\nNota de triggers reales: el que decide Aprobado/Reprobado es trg_sincronizar_resultado_pera; el de choque es trg_validar_choque_horario_sesion (y trg_validar_choque_docente_sesion); el de UV es trg_validar_uv_inscripcion; el de CUM es trg_validar_cum_asignacion / trg_validar_cum_inscripcion."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5080/graphql"
+    },
+    {
+      "key": "password",
+      "value": "PERA-Demo-2026!SoloPruebas"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenCoord",
+      "value": ""
+    },
+    {
+      "key": "tokenDocente",
+      "value": ""
+    },
+    {
+      "key": "tokenEstudiante",
+      "value": ""
+    },
+    {
+      "key": "tokenJefatura",
+      "value": ""
+    },
+    {
+      "key": "tokenJefatura2",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Autenticación (obtener JWT)",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenAdmin\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"admin@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Login Coordinación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenCoord\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"coordinacion@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Login Docente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenDocente\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"docente@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Login Estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenEstudiante\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"estudiante@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Login Jefatura Depto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenJefatura\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"jefatura@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Login Jefatura Depto 2 (Medicina)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Token emitido\", () => { pm.expect(j.errors).to.be.undefined; pm.collectionVariables.set(\"tokenJefatura2\", j.data.login.accessToken); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Login($correo:String!,$clave:String!){login(correo:$correo,clave:$clave){accessToken accessTokenExpiraEn refreshToken refreshTokenExpiraEn}}\",\n  \"variables\": {\n    \"correo\": \"jefatura.medicina@pera.test\",\n    \"clave\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. CUM >= 7.00",
+      "item": [
+        {
+          "name": "01 Asignar PERA a HIGH001 (CUM 7.50)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Trigger CUM rechaza asignación\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"CUM igual o superior a 7.00\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Asignar($input:AsignarTutoresInput!){asignarTutores(input:$input){idAsignacion carnetEstudiante estadoPera cantidadTutores}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnet\": \"HIGH001\",\n      \"periodoAcademico\": \"2026-IV\",\n      \"tutores\": [\n        {\n          \"idDocente\": 1,\n          \"areaRefuerzo\": \"Matemática\"\n        }\n      ]\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "Trigger real: trg_validar_cum_asignacion"
+          }
+        },
+        {
+          "name": "02 Inscribir HIGH001 (CUM 7.50)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Trigger CUM rechaza inscripción\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"CUM igual o superior a 7.00\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Inscribir($input:RegistrarInscripcionInput!){registrarInscripcion(input:$input){idInscripcion carnetEstudiante uvAcumuladas uvMaxPermitidas}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnetEstudiante\": \"HIGH001\",\n      \"idAsignatura\": 1,\n      \"periodoAcademico\": \"2026-IV\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "Trigger real: trg_validar_cum_inscripcion"
+          }
+        },
+        {
+          "name": "03 Alta de estudiante con CUM 8.50 (observación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Sin errores GraphQL\", () => pm.expect(j.errors).to.be.undefined);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation RegistrarEstudiante($input:RegistrarEstudianteInput!){registrarEstudiante(input:$input){carnet nombres apellidos cumActual}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnet\": \"CUM850\",\n      \"idCarrera\": 1,\n      \"nombres\": \"Cum\",\n      \"apellidos\": \"Alto Ocho\",\n      \"correo\": \"cum850@test.local\",\n      \"clave\": \"{{password}}\",\n      \"cumActual\": 8.5\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "El alta se permite; el bloqueo ocurre al ingresar al PERA."
+          }
+        },
+        {
+          "name": "04 Asignar PERA a CUM850 (CUM 8.50)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Trigger CUM rechaza CUM 8.50\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"CUM igual o superior a 7.00\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Asignar($input:AsignarTutoresInput!){asignarTutores(input:$input){idAsignacion carnetEstudiante estadoPera cantidadTutores}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnet\": \"CUM850\",\n      \"periodoAcademico\": \"2026-IV\",\n      \"tutores\": [\n        {\n          \"idDocente\": 1,\n          \"areaRefuerzo\": \"Matemática\"\n        }\n      ]\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Duplicados (RNF-03)",
+      "item": [
+        {
+          "name": "05 Carné duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Error controlado carnet duplicado\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"Ya existe un estudiante con ese carnet.\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation RegistrarEstudiante($input:RegistrarEstudianteInput!){registrarEstudiante(input:$input){carnet nombres apellidos cumActual}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnet\": \"PRUEBA12026\",\n      \"idCarrera\": 1,\n      \"nombres\": \"Duplicado\",\n      \"apellidos\": \"Estudiante\",\n      \"correo\": \"duplicado@test.local\",\n      \"clave\": \"{{password}}\",\n      \"cumActual\": 6.2\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "06 Correo de docente duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Error controlado correo duplicado\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"Ya existe un usuario con ese correo.\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CrearDocente($input:CrearDocenteInput!){crearDocente(input:$input){idDocente correo codigoDocente}}\",\n  \"variables\": {\n    \"input\": {\n      \"nombres\": \"Duplicado\",\n      \"apellidos\": \"Docente\",\n      \"correo\": \"docente@pera.test\",\n      \"clave\": \"{{password}}\",\n      \"codigoDocente\": \"DOC-DUP-01\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Choque de horarios (RF-07)",
+      "item": [
+        {
+          "name": "08 Sesión traslapada con docente 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Trigger de choque bloquea\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"choque de horario\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Programar($input:ProgramarSesionInput!){programarSesion(input:$input){idSesion fechaInicio fechaFin estadoSesion}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 3,\n      \"fechaInicio\": \"2027-02-10T14:30:00Z\",\n      \"fechaFin\": \"2027-02-10T15:30:00Z\",\n      \"modalidad\": \"Presencial\",\n      \"ubicacionEnlace\": \"Aula 2\",\n      \"idDocenteResponsable\": 2,\n      \"idDocentes\": [\n        2\n      ]\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "Triggers reales: trg_validar_choque_horario_sesion y trg_validar_choque_docente_sesion. No existe trg_validar_horario_docente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Exceso de UV (RF-13)",
+      "item": [
+        {
+          "name": "09 Inscripciones 4 + 5 + 4 UV (tope 12)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Sin errores GraphQL\", () => pm.expect(j.errors).to.be.undefined);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Inscribir($input:RegistrarInscripcionInput!){registrarInscripcion(input:$input){idInscripcion carnetEstudiante uvAcumuladas uvMaxPermitidas}}\",\n  \"variables\": {\n    \"input\": {\n      \"carnetEstudiante\": \"PRUEBA12026\",\n      \"idAsignatura\": 1,\n      \"periodoAcademico\": \"2026-IV\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "Ejecutar tres veces cambiando idAsignatura: 1, 3 y 4. La tercera debe fallar con \"supera el límite permitido\"."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Nota reprobatoria (RF-11)",
+      "item": [
+        {
+          "name": "11 Cerrar asignación 3 con nota 6.50",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estado Reprobado\", () => pm.expect(j.data.cerrarAsignacion.estadoPera).to.eql(\"Reprobado\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Cerrar($input:CerrarAsignacionInput!){cerrarAsignacion(input:$input){idAsignacion notaFinal estadoPera}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 3,\n      \"notaFinal\": 6.5\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "Trigger real: trg_sincronizar_resultado_pera"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Egreso sin aprobar (RF-03)",
+      "item": [
+        {
+          "name": "12 Habilitar egreso de asignación reprobada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Backend rechaza egreso no aprobado\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"Solo se puede habilitar un proceso PERA aprobado.\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Egreso($input:RegistrarHabilitacionEgresoInput!){registrarHabilitacionEgreso(input:$input){idAsignacion habilitado observacion registradoEn}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 3,\n      \"habilitado\": true,\n      \"observacion\": \"prueba negativa\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Violación de roles (RNF-02)",
+      "item": [
+        {
+          "name": "13 Estudiante crea docente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"AUTH_NOT_AUTHORIZED\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"AUTH_NOT_AUTHORIZED\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEstudiante}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CrearDocente($input:CrearDocenteInput!){crearDocente(input:$input){idDocente correo codigoDocente}}\",\n  \"variables\": {\n    \"input\": {\n      \"nombres\": \"Invasor\",\n      \"apellidos\": \"Rol\",\n      \"correo\": \"invasor@test.local\",\n      \"clave\": \"{{password}}\",\n      \"codigoDocente\": \"DOC-INVASOR\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "14 Docente habilita egreso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"AUTH_NOT_AUTHORIZED\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"AUTH_NOT_AUTHORIZED\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDocente}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Egreso($input:RegistrarHabilitacionEgresoInput!){registrarHabilitacionEgreso(input:$input){idAsignacion habilitado observacion registradoEn}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 4,\n      \"habilitado\": true,\n      \"observacion\": \"prueba de rol\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "15 Estudiante habilita egreso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"AUTH_NOT_AUTHORIZED\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"AUTH_NOT_AUTHORIZED\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEstudiante}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Egreso($input:RegistrarHabilitacionEgresoInput!){registrarHabilitacionEgreso(input:$input){idAsignacion habilitado observacion registradoEn}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 4,\n      \"habilitado\": true,\n      \"observacion\": \"prueba de rol\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Cruce de departamentos (RF-04)",
+      "item": [
+        {
+          "name": "16 Jefatura Depto 2 consulta docentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Lista vacía\", () => pm.expect(j.data.docentes).to.be.an(\"array\").that.is.empty);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ docentes { idDocente correo departamento } }\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "17 Jefatura Depto 2 consulta estudiantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Lista vacía\", () => pm.expect(j.data.estudiantes).to.be.an(\"array\").that.is.empty);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ estudiantes { carnet nombres } }\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "18 Jefatura Depto 2 edita docente del Depto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Edición denegada por departamento\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"solo puede editar docentes de su departamento\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Editar($input:EditarDocenteInput!){editarDocente(input:$input){idDocente correo}}\",\n  \"variables\": {\n    \"input\": {\n      \"idDocente\": 3,\n      \"nombres\": \"Cruce\",\n      \"apellidos\": \"Departamentos\",\n      \"correo\": \"cruce@test.local\",\n      \"codigoDocente\": \"DOC-CRUCE\",\n      \"activo\": false\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "19 Jefatura Depto 2 habilita egreso del Depto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Egreso denegado por departamento\", () => pm.expect(JSON.stringify(j.errors || [])).to.include(\"su departamento\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Egreso($input:RegistrarHabilitacionEgresoInput!){registrarHabilitacionEgreso(input:$input){idAsignacion habilitado observacion registradoEn}}\",\n  \"variables\": {\n    \"input\": {\n      \"idAsignacion\": 4,\n      \"habilitado\": true,\n      \"observacion\": \"prueba de rol\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "20 Jefatura Depto 2 desactiva docente del Depto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Cero filas afectadas\", () => pm.expect(j.data.cambiarEstadoDocente).to.be.false);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura2}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Estado($id:Long!,$activo:Boolean!){cambiarEstadoDocente(idDocente:$id,activo:$activo)}\",\n  \"variables\": {\n    \"id\": 3,\n    \"activo\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Correo / worker",
+      "item": [
+        {
+          "name": "21 Correo mal formado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Mutación aceptada\", () => pm.expect(j.errors).to.be.undefined);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Notificar($input:CrearNotificacionInput!){crearNotificacion(input:$input){idNotificacion tipo estadoEnvio fechaProgramada}}\",\n  \"variables\": {\n    \"input\": {\n      \"tipo\": \"AlertaTemprana\",\n      \"mensaje\": \"Prueba negativa de correo\",\n      \"idSesion\": 2,\n      \"correoDestino\": \"correo-mal-formato\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": "El worker marca Error en notificaciones en menos de 20 s; no bloquea GraphQL."
+          }
+        },
+        {
+          "name": "22 Correo válido (control)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Mutación aceptada\", () => pm.expect(j.errors).to.be.undefined);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCoord}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation Notificar($input:CrearNotificacionInput!){crearNotificacion(input:$input){idNotificacion tipo estadoEnvio fechaProgramada}}\",\n  \"variables\": {\n    \"input\": {\n      \"tipo\": \"AlertaTemprana\",\n      \"mensaje\": \"Prueba negativa de correo\",\n      \"idSesion\": 2,\n      \"correoDestino\": \"valida@pera.test\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Reportes con periodo vacío",
+      "item": [
+        {
+          "name": "24 dashboardPera periodo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Ceros sin excepción\", () => { pm.expect(j.data.dashboardPera.totalProcesos).to.eql(0); pm.expect(j.data.dashboardPera.promedioNotaFinal).to.eql(0); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ dashboardPera(periodoAcademico:\\\"2099-III\\\"){periodoAcademico totalProcesos promedioNotaFinal tasaAprobacion porcentajeAsistencia} }\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "25 asistenciaGeneral periodo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"0.0% sin excepción\", () => { pm.expect(j.data.asistenciaGeneral.totalParticipantes).to.eql(0); pm.expect(j.data.asistenciaGeneral.porcentajeAsistencia).to.eql(0); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJefatura}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ asistenciaGeneral(periodoAcademico:\\\"2099-III\\\"){periodoAcademico totalParticipantes asistieron porcentajeAsistencia} }\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
